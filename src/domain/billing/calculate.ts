@@ -220,7 +220,7 @@ export function calculateChargeGroup(
           ucId: item.uc.id,
         });
       }
-      let net = subMoney(subMoney(subMoney(energy.gross, discount), gd2), pis);
+      const net = subMoney(subMoney(subMoney(energy.gross, discount), gd2), pis);
       generator = addMoney(generator, net);
     }
 

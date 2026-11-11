@@ -15,16 +15,18 @@ export function PlantMap({ points, className = "h-[520px]" }: { points: { name: 
       if (cancelled || !ref.current) return;
       const element = ref.current as HTMLDivElement & { _leaflet_id?: number };
       if (element._leaflet_id) return;
-      const dark = document.documentElement.classList.contains("dark");
       const next = leaflet.map(element, { zoomControl: true });
-      const center = points[0] ? [points[0].lat, points[0].lng] as [number, number] : [-16.7, -49.25] as [number, number];
-      next.setView(center, points.length > 1 ? 7 : 11);
-      leaflet.tileLayer(
-        dark
-          ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-          : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-        { attribution: "&copy; OpenStreetMap &copy; CARTO", subdomains: "abcd" },
-      ).addTo(next);
+      const goias: [number, number] = [-15.9, -49.6];
+      next.setView(goias, 6);
+      const attribution = "Tiles © Esri — Esri, DeLorme, NAVTEQ";
+      leaflet.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+        attribution,
+        maxZoom: 16,
+      }).addTo(next);
+      leaflet.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
+        attribution,
+        maxZoom: 16,
+      }).addTo(next);
       const icon = leaflet.divIcon({
         className: "",
         html: `<span style="display:block;width:16px;height:16px;border-radius:999px;background:#0692e3;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)"></span>`,
@@ -35,6 +37,7 @@ export function PlantMap({ points, className = "h-[520px]" }: { points: { name: 
         leaflet.marker([point.lat, point.lng], { icon }).addTo(next).bindPopup(`<a href="${point.href}">${point.name}</a>`);
       }
       if (points.length > 1) next.fitBounds(points.map((point) => [point.lat, point.lng] as [number, number]), { padding: [24, 24] });
+      else if (points.length === 1) next.setView([points[0].lat, points[0].lng], 11);
       map = next;
     })();
     return () => {

@@ -292,7 +292,7 @@ export function Shell({ name, role, email, unread, children }: { name: string; r
             <a className="hidden text-muted sm:grid" href="tel:+556200000000" aria-label="Telefone"><Phone size={15} /></a>
             <Link href="/inbox" className="relative hidden items-center gap-1 text-xs text-muted sm:flex" aria-label="Notificações">
               <Bell size={15} /> Notificações
-              {unread > 0 ? <span className="rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">99+</span> : null}
+              {unread > 0 ? <span className="rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">{unread}</span> : null}
             </Link>
             <Link href="/configuracoes" className="hidden items-center gap-1 text-xs text-muted sm:flex"><CircleHelp size={14} /> Ajuda</Link>
             <div className="relative">

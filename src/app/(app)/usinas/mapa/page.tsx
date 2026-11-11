@@ -11,7 +11,7 @@ export default async function MapaUsinasPage() {
   const points = rows.filter((plant) => plant.latitude && plant.longitude).map((plant) => ({ name: plant.name, lat: Number(plant.latitude), lng: Number(plant.longitude), href: `/usinas/${plant.id}` }));
   return (
     <div>
-      <PageHeader title="Mapa das usinas" description="Posições de demonstração em Goiás, sobre o mapa aberto do OpenStreetMap." />
+      <PageHeader title="Mapa das usinas" description={points.length ? `${points.length} usinas com latitude e longitude.` : "Nenhuma usina com latitude e longitude."} />
       <PlantMap points={points} />
     </div>
   );

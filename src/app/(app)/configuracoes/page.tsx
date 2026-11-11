@@ -29,7 +29,7 @@ export default async function ConfigPage({ searchParams }: { searchParams: Promi
   const fields = await db().select().from(customFieldDefinitions).where(eq(customFieldDefinitions.organizationId, session!.organizationId));
   return (
     <div className="space-y-8">
-      <PageHeader title="Configurações" description="Conta única da Cruz Energy. Plano Avançado de demonstração, sem cobrança de assinatura." />
+      <PageHeader title="Configurações" description={`${org?.name || "Conta"}. Plano ${org?.plan || "—"}.`} />
       <Card id="perfil">
         <h2 className="font-semibold">Perfil e autenticador</h2>
         <p className="mt-2 text-sm">{session!.name} · {session!.email}</p>
@@ -64,7 +64,7 @@ export default async function ConfigPage({ searchParams }: { searchParams: Promi
         <h2 className="font-semibold">Permissões</h2>
         <p className="mt-1 text-sm text-muted">Nove interruptores. Os nomes originais não foram capturados (Q-57); estes cobrem o que a operação precisa e podem ser renomeados.</p>
         <ul className="mt-3 grid gap-2 text-sm md:grid-cols-2">{PERMISSION_TOGGLES.map((toggle) => <li key={toggle.key}>{toggle.label}</li>)}</ul>
-        <p className="mt-2 text-sm">Proprietário e administrador passam por todos. O membro de demonstração não gerencia usuários nem regras.</p>
+        <p className="mt-2 text-sm">Proprietário e administrador passam por todos os interruptores.</p>
       </Card>
       <Card id="notificacoes">
         <h2 className="font-semibold">Alertas de PR</h2>
@@ -114,7 +114,7 @@ export default async function ConfigPage({ searchParams }: { searchParams: Promi
       </Card>
       <Card id="integracoes">
         <h2 className="font-semibold">Integrações</h2>
-        <p className="text-sm">Asaas: {provider[0]?.mode} · PIX {provider[0]?.pixKeyConfigured ? "configurado no simulador" : "sem chave"}</p>
+        <p className="text-sm">Asaas: {provider[0]?.mode || "—"} · PIX {provider[0]?.pixKeyConfigured ? "configurado" : "sem chave"}</p>
         <p className="text-sm">Solplanet: modo {process.env.SOLPLANET_MODE || "mock"}</p>
         <p className="text-sm">E-mail: modo {process.env.EMAIL_MODE || "mock"} · remetente {org?.senderEmail}</p>
         <ul className="mt-2 text-sm text-muted">
@@ -140,7 +140,6 @@ export default async function ConfigPage({ searchParams }: { searchParams: Promi
       </Card>
       <Card id="rewards">
         <h2 className="font-semibold">Rewards</h2>
-        <p className="mt-2 text-sm text-muted">A conta de demonstração não usa programa de recompensas.</p>
       </Card>
       <Card id="limites">
         <h2 className="font-semibold">Limites</h2>
