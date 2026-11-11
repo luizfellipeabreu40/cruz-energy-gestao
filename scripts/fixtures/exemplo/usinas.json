@@ -1,0 +1,19 @@
+[
+  {
+    "id": "usina-exemplo-norte",
+    "name": "Usina Exemplo Norte",
+    "city": "Goiânia",
+    "state": "GO",
+    "street": "Rua do Exemplo, 10",
+    "latitude": -16.6869,
+    "longitude": -49.2648,
+    "powerKwp": 12.5,
+    "plan": "spe",
+    "status": "normal",
+    "portal": "Solplanet",
+    "credentialId": "credencial-exemplo",
+    "production1d": 40,
+    "production30d": 900,
+    "production12m": 10000
+  }
+]

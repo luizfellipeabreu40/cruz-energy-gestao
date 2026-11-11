@@ -90,11 +90,11 @@ export default async function UsinasPage({ searchParams }: { searchParams: Promi
                 return (
                   <tr key={plant.id}>
                     <td><input type="checkbox" name="id" value={plant.id} /></td>
-                    <td><span className="grid h-8 w-12 place-items-center rounded bg-sky-100 text-[10px] font-bold text-brand">kWp</span></td>
+                    <td><img src={plant.photoUrl || "/images/gdash/plant-without-photo.webp"} alt="" className="h-9 w-12 rounded object-cover" /></td>
                     <td><Link className="font-bold text-brand" href={`/usinas/${plant.id}`}>{plant.name}</Link></td>
                     <td>{plant.city}</td>
                     <td><span className="rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-brand">{plant.plan}</span></td>
-                    <td>{Number(plant.powerKwp).toLocaleString("pt-BR")} kWp</td>
+                    <td><span className="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-bold dark:bg-zinc-700">{Number(plant.powerKwp) >= 1000 ? `${(Number(plant.powerKwp) / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MWp` : `${Number(plant.powerKwp).toLocaleString("pt-BR", { maximumFractionDigits: 0 })} kWp`}</span></td>
                     <td><Delta value={vary ? periodChange(points, 1) : null} /></td>
                     <td><Delta value={vary ? periodChange(points, 30) : null} /></td>
                     <td><Delta value={vary ? periodChange(points, 365) : null} /></td>

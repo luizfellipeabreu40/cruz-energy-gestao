@@ -1,0 +1,11 @@
+[
+  {
+    "id": "atividade-exemplo",
+    "title": "Ligar para o cliente exemplo",
+    "type": "Email",
+    "note": "Atividade fictícia",
+    "done": false,
+    "customerId": "cliente-exemplo",
+    "dealId": "negocio-exemplo"
+  }
+]

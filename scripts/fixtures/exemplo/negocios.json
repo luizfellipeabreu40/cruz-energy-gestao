@@ -1,0 +1,14 @@
+[
+  {
+    "id": "negocio-exemplo",
+    "name": "Negócio exemplo",
+    "amount": 1500,
+    "pipeline": "Vendas",
+    "phase": "Entrada",
+    "status": "OPEN",
+    "startDate": "2026-11-01",
+    "estimatedClosingDate": "2026-12-01",
+    "customerId": "cliente-exemplo",
+    "plantId": "usina-exemplo-norte"
+  }
+]

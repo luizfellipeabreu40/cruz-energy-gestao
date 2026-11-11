@@ -39,17 +39,17 @@ type Theme = "light" | "dark" | "system";
 
 const RAIL = [
   { href: "/painel", icon: LayoutDashboard, label: "Dashboard", match: ["/painel"] },
-  { href: "/inbox", icon: Inbox, label: "Inbox", match: ["/inbox"] },
-  { href: "/integracoes", icon: Blocks, label: "Integrations", match: ["/integracoes"] },
-  { href: "/usinas", icon: SunMedium, label: "Plants", match: ["/usinas"] },
-  { href: "/usinas/mapa", icon: Map, label: "Map", match: ["/usinas/mapa"] },
-  { href: "/unidades", icon: House, label: "Consumer units", match: ["/unidades", "/faturas"] },
-  { href: "/clientes", icon: Users, label: "Customers", match: ["/clientes", "/contratos"] },
-  { href: "/cobrancas", icon: Wallet, label: "Billings", match: ["/cobrancas"] },
-  { href: "/automacoes", icon: Zap, label: "Automations", match: ["/automacoes"] },
-  { href: "/negocios", icon: Briefcase, label: "Deals", match: ["/negocios"] },
-  { href: "/tarefas", icon: CheckSquare, label: "Tasks", match: ["/tarefas"] },
-  { href: "/chamados", icon: Ticket, label: "Tickets", match: ["/chamados"] },
+  { href: "/inbox", icon: Inbox, label: "Caixa de Entrada", match: ["/inbox"] },
+  { href: "/integracoes", icon: Blocks, label: "Integrações", match: ["/integracoes"] },
+  { href: "/usinas", icon: SunMedium, label: "Usinas", match: ["/usinas"] },
+  { href: "/usinas/mapa", icon: Map, label: "Mapa", match: ["/usinas/mapa"] },
+  { href: "/unidades", icon: House, label: "Unidades consumidoras", match: ["/unidades", "/faturas"] },
+  { href: "/clientes", icon: Users, label: "Clientes", match: ["/clientes", "/contratos"] },
+  { href: "/cobrancas", icon: Wallet, label: "Cobranças", match: ["/cobrancas"] },
+  { href: "/automacoes", icon: Zap, label: "Automações", match: ["/automacoes"] },
+  { href: "/negocios", icon: Briefcase, label: "Negócios", match: ["/negocios"] },
+  { href: "/tarefas", icon: CheckSquare, label: "Atividades", match: ["/tarefas"] },
+  { href: "/chamados", icon: Ticket, label: "Chamados", match: ["/chamados"] },
 ] as const;
 
 function sectionOf(path: string) {
@@ -125,7 +125,7 @@ function crumbs(path: string): string[] {
   if (path.startsWith("/integracoes")) return ["Integrations"];
   if (path.startsWith("/painel")) return ["Dashboard"];
   if (path.startsWith("/inbox")) return ["Inbox"];
-  if (path.startsWith("/tarefas")) return ["Tasks"];
+  if (path.startsWith("/tarefas")) return ["Atividades"];
   if (path.startsWith("/chamados")) return ["Tickets"];
   return ["Cruz Energy"];
 }
@@ -138,17 +138,17 @@ function applyTheme(theme: Theme) {
 export function Shell({ name, role, email, unread, children }: { name: string; role: string; email?: string; unread: number; children: React.ReactNode }) {
   const pathname = usePathname();
   const section = sectionOf(pathname);
-  const [open, setOpen] = useState(Boolean(section && section !== "plant" ? true : section === "plant"));
+  const [open, setOpen] = useState(true);
   const [createOpen, setCreateOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [hello, setHello] = useState(false);
-  const [theme, setTheme] = useState<Theme>("system");
+  const [theme, setTheme] = useState<Theme>("dark");
 
   useEffect(() => {
-    const stored = (localStorage.getItem("ce-theme") as Theme | null) || "system";
+    const stored = (localStorage.getItem("ce-theme") as Theme | null) || "dark";
     setTheme(stored);
     applyTheme(stored);
     if (!sessionStorage.getItem("ce-hello")) setHello(true);
@@ -179,7 +179,7 @@ export function Shell({ name, role, email, unread, children }: { name: string; r
   return (
     <div className="flex h-screen flex-col bg-canvas text-foreground">
       <div className="flex min-h-0 flex-1">
-        <aside className="flex w-11 shrink-0 flex-col items-center border-r border-border bg-[hsl(var(--sidebar-background))] py-2">
+        {open && !menu ? null : <aside className="flex w-11 shrink-0 flex-col items-center border-r border-border bg-[hsl(var(--sidebar-background))] py-2">
           <Link href="/painel" className="mb-2" title="Cruz Energy"><CruzMark className="h-7 w-7 text-sm" /></Link>
           <nav className="flex flex-1 flex-col items-center gap-1">
             {visibleRail.map((item) => {
@@ -196,8 +196,8 @@ export function Shell({ name, role, email, unread, children }: { name: string; r
               );
             })}
           </nav>
-          <Link href="/configuracoes" title="Settings" className="grid h-8 w-8 place-items-center rounded-md text-slate-500 hover:bg-secondary"><Settings size={16} /></Link>
-        </aside>
+          <Link href="/configuracoes" title="Configurações" className="grid h-8 w-8 place-items-center rounded-md text-slate-500 hover:bg-secondary"><Settings size={16} /></Link>
+        </aside>}
 
         {open && menu ? (
           <aside className="flex w-[196px] shrink-0 flex-col border-r border-border bg-[hsl(var(--sidebar-background))]">
@@ -226,12 +226,14 @@ export function Shell({ name, role, email, unread, children }: { name: string; r
               <CruzMark className="h-7 w-7 text-sm" />
               <div className="min-w-0">
                 <p className="truncate text-xs font-bold">Cruz Energy</p>
-                <p className="truncate text-[10px] text-muted">Solar Monitoring</p>
+                <p className="truncate text-[10px] text-muted">Monitoramento Solar</p>
               </div>
             </div>
-            <p className="px-3 pb-1 pt-3 text-[10px] font-bold uppercase tracking-wide text-muted">Platform</p>
+            <p className="px-3 pt-3 text-[11px] text-muted">Ask AI</p>
+            <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wide text-muted">Favoritos</p>
+            <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wide text-muted">Plataforma</p>
             <nav className="flex flex-col gap-0.5 px-2">
-              {visibleRail.map((item) => {
+              {visibleRail.filter((item) => item.href !== "/usinas/mapa").map((item) => {
                 const Icon = item.icon;
                 const on = pathname === item.href || pathname.startsWith(`${item.href}/`);
                 return (
@@ -242,9 +244,10 @@ export function Shell({ name, role, email, unread, children }: { name: string; r
               })}
             </nav>
             <div className="mt-auto space-y-1 px-3 py-3 text-xs text-muted">
-              <p>Rewards</p>
-              <p>Help</p>
-              <p className="pt-2 text-[10px]">Cruz Energy</p>
+              <Link href="/configuracoes#rewards" className="block">Recompensas</Link>
+              <Link href="/configuracoes#usuarios" className="block">Convidar usuários</Link>
+              <Link href="/configuracoes" className="block">Ajuda</Link>
+              <p className="pt-2 text-[10px] font-bold text-foreground">Cruz Energy</p>
             </div>
           </aside>
         ) : null}
@@ -268,14 +271,14 @@ export function Shell({ name, role, email, unread, children }: { name: string; r
             <form action="/busca" className="mx-auto hidden max-w-md flex-1 md:block">
               <label className="flex h-7 items-center gap-2 rounded-md border border-border bg-canvas px-2 text-xs text-muted">
                 <Search size={13} />
-                <input name="q" placeholder="Search..." className="w-full bg-transparent outline-none" />
+                <input name="q" placeholder="Pesquisar..." className="w-full bg-transparent outline-none" />
                 <kbd className="shrink-0 rounded border border-border px-1 text-[10px] whitespace-nowrap">Ctrl+K</kbd>
               </label>
             </form>
             <button type="button" className="grid h-7 w-7 place-items-center rounded-md text-violet-500" title="Ask AI" onClick={() => setSearchOpen(true)}><Sparkles size={15} /></button>
             <div className="relative">
               <button type="button" className="inline-flex h-7 items-center gap-1 rounded-md border border-border px-2 text-xs font-bold" onClick={() => { setCreateOpen((v) => !v); setUserOpen(false); }}>
-                <Plus size={13} /> Create
+                <Plus size={13} /> Criar
               </button>
               {createOpen ? (
                 <div className="absolute right-0 z-40 mt-1 w-44 rounded-lg border border-border bg-popover p-1 text-xs shadow-lg">
@@ -287,11 +290,11 @@ export function Shell({ name, role, email, unread, children }: { name: string; r
               ) : null}
             </div>
             <a className="hidden text-muted sm:grid" href="tel:+556200000000" aria-label="Telefone"><Phone size={15} /></a>
-            <Link href="/inbox" className="relative grid h-7 w-7 place-items-center text-muted" aria-label="Notifications">
-              <Bell size={15} />
-              {unread > 0 ? <span className="absolute -right-1 -top-1 rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">99+</span> : null}
+            <Link href="/inbox" className="relative hidden items-center gap-1 text-xs text-muted sm:flex" aria-label="Notificações">
+              <Bell size={15} /> Notificações
+              {unread > 0 ? <span className="rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">99+</span> : null}
             </Link>
-            <Link href="/configuracoes" className="hidden items-center gap-1 text-xs text-muted sm:flex"><CircleHelp size={14} /> Help</Link>
+            <Link href="/configuracoes" className="hidden items-center gap-1 text-xs text-muted sm:flex"><CircleHelp size={14} /> Ajuda</Link>
             <div className="relative">
               <button type="button" className="grid h-7 w-7 place-items-center rounded-full bg-slate-800 text-[11px] font-bold text-white" onClick={() => { setUserOpen((v) => !v); setCreateOpen(false); }}>
                 {name.trim().charAt(0).toUpperCase() || "C"}

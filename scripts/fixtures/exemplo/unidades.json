@@ -1,0 +1,15 @@
+[
+  {
+    "id": "uc-exemplo",
+    "customerId": "cliente-exemplo",
+    "plantId": "usina-exemplo-norte",
+    "numeroInstalacao": "10020030011",
+    "nome": "UC Exemplo",
+    "unidadeGeradora": false,
+    "street": "Rua do Exemplo, 10",
+    "city": "Goiânia",
+    "state": "GO",
+    "provider": "equatorialgo",
+    "billingStatus": "aguardando"
+  }
+]

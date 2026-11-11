@@ -1,0 +1,11 @@
+[
+  {
+    "id": "fatura-exemplo",
+    "consumerUnitId": "uc-exemplo",
+    "installationNumber": "10020030011",
+    "referenceMonth": "2026-10-01",
+    "dueDate": "2026-11-20",
+    "accountValue": 120.5,
+    "status": 1
+  }
+]

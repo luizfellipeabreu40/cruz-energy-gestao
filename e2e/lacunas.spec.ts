@@ -5,7 +5,7 @@ async function enter(page: import("@playwright/test").Page) {
   await page.getByTestId("login-email").fill("marina.owner@cruzenergy.demo");
   await page.getByTestId("login-password").fill("cruz-demo");
   await page.getByTestId("login-submit").click();
-  await expect(page.getByRole("heading", { name: "Painel da operação" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: "Status das Usinas" })).toBeVisible({ timeout: 20_000 });
 }
 
 test("cria uma usina com os campos do formulário", async ({ page }) => {

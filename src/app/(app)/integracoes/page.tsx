@@ -26,7 +26,7 @@ export default function IntegracoesPage() {
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <article className="rounded-lg border border-border bg-card p-4">
-          <p className="text-sm font-bold text-brand">Solplanet</p>
+          <img src="/images/gdash/solplanet-logo.webp" alt="Solplanet" className="h-6 w-auto object-contain" />
           <p className="mt-3 text-sm font-bold">Solplanet</p>
           <p className="mt-1 flex items-center gap-1 text-xs text-emerald-600"><Check size={13} /> Integrated</p>
           <p className="text-[11px] text-muted">Modo simulado</p>

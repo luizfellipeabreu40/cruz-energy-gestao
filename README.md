@@ -2,7 +2,7 @@
 
 Sistema de geração compartilhada da Cruz Energy: usinas, unidades consumidoras, faturas da Equatorial Goiás, regras de cobrança, demonstrativos, boletos e PIX, CRM e automações.
 
-A interface é original. Não usa a marca, o layout nem os textos do sistema anterior. Os dados de demonstração são fictícios.
+A marca da tela é Cruz Energy. Os dados de demonstração são fictícios. Dados reais de clientes não entram no repositório.
 
 ## Subir localmente
 
@@ -29,6 +29,55 @@ Contas de demonstração, senha `cruz-demo`:
 | cliente.alfa@cruzenergy.demo | Cliente (Maria Alfa) |
 
 A cobrança 1001 da Comercial Beta sai em R$ 606,70 (tarifa fixa 1,173556, 450 kWh, 15% de desconto, GD II de R$ 28,40 e a fatura da concessionária de R$ 186,22).
+
+## Importar dados reais
+
+O script `scripts/import-real.ts` não traz dados. Ele lê uma pasta de JSON, apaga usinas, unidades, clientes, faturas, cobranças, negócios e atividades da empresa e grava de novo. O mesmo `id` externo gera sempre o mesmo identificador interno, então rodar outra vez não duplica.
+
+```bash
+npx tsx scripts/import-real.ts scripts/fixtures/exemplo
+```
+
+Cada arquivo é um array. O `id` é obrigatório e é o id externo. Relações usam esses ids, não o uuid interno. Um exemplo fictício está em `scripts/fixtures/exemplo/`.
+
+`integracoes.json`
+
+| Campo | Obrigatório | Uso |
+|---|---|---|
+| `id` | sim | id externo da credencial |
+| `portalCode` | não | padrão `solplanet` |
+| `label` | não | nome da credencial |
+| `status` | não | padrão `ativa` |
+| `accountType` | não | tipo da conta no portal |
+
+`usinas.json`
+
+| Campo | Obrigatório | Uso |
+|---|---|---|
+| `id` | sim | id externo |
+| `name` | não | nome |
+| `latitude`, `longitude` | não | posição no mapa |
+| `city`, `state`, `street`, `zip` | não | endereço |
+| `powerKwp` | não | potência |
+| `plan` | não | `spe`, `pro` ou `free` |
+| `status` | não | `normal`, `offline`, `parcialmente_offline`, `alarme`, `sem_comunicacao`, `aguardando_integracao` |
+| `portal` | não | nome do portal |
+| `credentialId` | não | `id` de `integracoes.json` |
+| `production1d`, `production30d`, `production12m` | não | kWh |
+
+`clientes.json`: `id`, `name`, `personType` (`pf` ou `pj`), `cpf`, `cnpj`, `email`, `phone`, `city`, `state`, `street`, `customerNumber`.
+
+`unidades.json`: `id`, `customerId`, `plantId`, `numeroInstalacao`, `novoNumeroInstalacao`, `nome`, `unidadeGeradora`, `street`, `city`, `state`, `provider`, `billingStatus` (`sem_faturamento`, `nao_emitida`, `aguardando`, `recebido`, `vencido`), `compensationPercentage`, `discountPercentage`.
+
+`faturas.json`: `id`, `consumerUnitId`, `installationNumber`, `referenceMonth` (`AAAA-MM-DD`), `dueDate`, `accountValue`, `status` (0 a 6), `utilityCompany`.
+
+`cobrancas.json`: `id`, `numberBilling`, `customerId`, `plantId`, `amount`, `monthReference`, `dueDate`, `status`, `kind` (`cobranca` ou `demonstrativo`).
+
+`negocios.json`: `id`, `name`, `amount`, `pipeline`, `phase`, `status` (`OPEN`, `WON`, `LOST`), `startDate`, `estimatedClosingDate`, `customerId`, `plantId`.
+
+`atividades.json`: `id`, `title`, `type`, `note`, `done`, `priority`, `customerId`, `dealId`.
+
+Arquivo ausente vale como lista vazia. Não commite a pasta com os JSON reais.
 
 ## Testes
 

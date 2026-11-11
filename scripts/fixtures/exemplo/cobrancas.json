@@ -1,0 +1,13 @@
+[
+  {
+    "id": "cobranca-exemplo",
+    "numberBilling": 9001,
+    "customerId": "cliente-exemplo",
+    "plantId": "usina-exemplo-norte",
+    "amount": 80.0,
+    "monthReference": "2026-10-01",
+    "dueDate": "2026-11-18",
+    "status": "pending",
+    "kind": "cobranca"
+  }
+]

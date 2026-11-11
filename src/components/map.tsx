@@ -1,29 +1,64 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
+import { Maximize2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 
-export function PlantMap({ points }: { points: { name: string; lat: number; lng: number; href: string }[] }) {
+export function PlantMap({ points, className = "h-[520px]" }: { points: { name: string; lat: number; lng: number; href: string }[]; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    let map: { remove: () => void } | undefined;
+    let map: { remove: () => void; invalidateSize: () => void } | undefined;
     let cancelled = false;
     (async () => {
       const leaflet = await import("leaflet");
       if (cancelled || !ref.current) return;
       const element = ref.current as HTMLDivElement & { _leaflet_id?: number };
       if (element._leaflet_id) return;
-      const next = leaflet.map(element).setView([-16.8, -49.5], 7);
-      leaflet.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(next);
+      const dark = document.documentElement.classList.contains("dark");
+      const next = leaflet.map(element, { zoomControl: true });
+      const center = points[0] ? [points[0].lat, points[0].lng] as [number, number] : [-16.7, -49.25] as [number, number];
+      next.setView(center, points.length > 1 ? 7 : 11);
+      leaflet.tileLayer(
+        dark
+          ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+        { attribution: "&copy; OpenStreetMap &copy; CARTO", subdomains: "abcd" },
+      ).addTo(next);
+      const icon = leaflet.divIcon({
+        className: "",
+        html: `<span style="display:block;width:16px;height:16px;border-radius:999px;background:#0692e3;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)"></span>`,
+        iconSize: [16, 16],
+        iconAnchor: [8, 8],
+      });
       for (const point of points) {
-        leaflet.circleMarker([point.lat, point.lng], { radius: 9, color: "#12382c", fillColor: "#1c7a4d", fillOpacity: 0.9 }).addTo(next).bindPopup(`<a href="${point.href}">${point.name}</a>`);
+        leaflet.marker([point.lat, point.lng], { icon }).addTo(next).bindPopup(`<a href="${point.href}">${point.name}</a>`);
       }
+      if (points.length > 1) next.fitBounds(points.map((point) => [point.lat, point.lng] as [number, number]), { padding: [24, 24] });
       map = next;
     })();
     return () => {
       cancelled = true;
       map?.remove();
+      if (ref.current) delete (ref.current as HTMLDivElement & { _leaflet_id?: number })._leaflet_id;
     };
   }, [points]);
-  return <div ref={ref} className="h-[520px] overflow-hidden rounded-3xl border border-line" />;
+  return (
+    <div ref={box} className={`relative overflow-hidden rounded-lg border border-border ${className}`}>
+      <div ref={ref} className="h-full w-full" />
+      <button
+        type="button"
+        aria-label="Tela cheia"
+        className="absolute right-2 top-2 z-[500] grid h-8 w-8 place-items-center rounded-md border border-white/20 bg-black/50 text-white"
+        onClick={() => {
+          const node = box.current;
+          if (!node) return;
+          if (document.fullscreenElement) void document.exitFullscreen();
+          else void node.requestFullscreen();
+        }}
+      >
+        <Maximize2 size={14} />
+      </button>
+    </div>
+  );
 }
