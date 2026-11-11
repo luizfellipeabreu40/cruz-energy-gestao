@@ -1,0 +1,49 @@
+import { eq, isNull, and } from "drizzle-orm";
+import { Badge, Card, PageHeader } from "@/components/ui";
+import { db } from "@/db";
+import { billingRuleGroups, commissionRuleGroups, investorRuleGroups } from "@/db/schema";
+import { BILLING_KIND_LABEL, DUE_DATE_LABEL } from "@/domain/labels";
+import { LAW_14300_NOTICE_PLACEHOLDER } from "@/domain/cruz-rules";
+import { readSession } from "@/lib/session";
+import { duplicateRule } from "@/server/actions";
+
+export default async function RegrasPage() {
+  const session = await readSession();
+  const billing = await db().select().from(billingRuleGroups).where(and(eq(billingRuleGroups.organizationId, session!.organizationId), isNull(billingRuleGroups.deletedAt)));
+  const investors = await db().select().from(investorRuleGroups).where(eq(investorRuleGroups.organizationId, session!.organizationId));
+  const commissions = await db().select().from(commissionRuleGroups).where(eq(commissionRuleGroups.organizationId, session!.organizationId));
+  return (
+    <div>
+      <PageHeader title="Regras" description="Cinco grupos de cobrança da Cruz, duas regras de investidor e a comissão Liel. O padrão da conta é Boleto único." />
+      <div className="grid gap-4">
+        {billing.map((rule) => (
+          <Card key={rule.id}>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-semibold text-pine">{rule.name}</h2>
+                <p className="text-sm text-muted">{rule.description}</p>
+              </div>
+              {rule.name === "Boleto único" ? <Badge>Padrão</Badge> : null}
+            </div>
+            <dl className="mt-3 grid gap-2 text-sm md:grid-cols-3">
+              <div><dt className="text-muted">Tipo</dt><dd>{BILLING_KIND_LABEL[rule.billingKind]}</dd></div>
+              <div><dt className="text-muted">Vencimento</dt><dd>{rule.dueDays ?? "vazio"} · {DUE_DATE_LABEL[rule.dueDateType]}</dd></div>
+              <div><dt className="text-muted">Tarifa HFP fixa</dt><dd data-testid={`tarifa-${rule.id}`}>{rule.fixedTariffHfp}</dd></div>
+              <div><dt className="text-muted">Juros / multa</dt><dd>{rule.interestPct}% · {rule.fineValue}% {rule.fineType}</dd></div>
+              <div><dt className="text-muted">GD II / geradora</dt><dd>{rule.gd2Discount ? "ligado" : "desligado"} · {rule.generatorUnitRule ? "ligada" : "desligada"}</dd></div>
+              <div><dt className="text-muted">Plataforma</dt><dd>{rule.paymentPlatform}{rule.attachUtilityBill ? " · anexa fatura" : ""}</dd></div>
+            </dl>
+            <p className="mt-3 text-xs text-muted">{LAW_14300_NOTICE_PLACEHOLDER}</p>
+            <form action={duplicateRule} className="mt-3"><input type="hidden" name="id" value={rule.id} /><button className="text-sm font-semibold text-leaf" type="submit">Duplicar grupo</button></form>
+          </Card>
+        ))}
+      </div>
+      <h2 className="mb-3 mt-8 text-xl font-semibold text-pine">Investidor</h2>
+      <div className="grid gap-3 md:grid-cols-2">
+        {investors.map((rule) => <Card key={rule.id}><h3 className="font-semibold">{rule.name}</h3><p className="text-sm">{rule.type} · {rule.value} · deduz fatura da geradora: {rule.deductGeneratorBill ? "sim" : "não"} · {rule.grouping} · dedução dinâmica {rule.dynamicDeduction}</p></Card>)}
+      </div>
+      <h2 className="mb-3 mt-8 text-xl font-semibold text-pine">Comissão</h2>
+      {commissions.map((rule) => <Card key={rule.id}><h3 className="font-semibold">{rule.name}</h3><p className="text-sm">Primeira cobrança: {rule.firstType}. Recorrentes: {rule.recurringValue}% ({rule.recurringType}). Sem prazo de duração configurável.</p></Card>)}
+    </div>
+  );
+}
