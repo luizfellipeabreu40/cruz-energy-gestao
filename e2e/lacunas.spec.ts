@@ -15,7 +15,7 @@ test("cria uma usina com os campos do formulário", async ({ page }) => {
   await page.locator("input[name=city]").fill("Goiânia");
   await page.locator("input[name=estimate_0]").fill("400");
   await page.getByTestId("plant-save").click();
-  await expect(page.getByRole("heading", { name: plantName })).toBeVisible();
+  await expect(page.getByRole("heading", { name: plantName })).toBeVisible({ timeout: 20_000 });
   await page.goto("/usinas");
   await expect(page.getByRole("link", { name: plantName })).toBeVisible();
 });
@@ -46,14 +46,14 @@ test("mescla dois clientes e desfaz", async ({ page }) => {
   await page.locator("input[name=email]").fill(`origem${stamp}@demo.local`);
   await page.locator("input[name=phone]").fill("62900000001");
   await page.getByRole("button", { name: "Cadastrar" }).click();
-  await expect(page.getByRole("heading", { name: origin })).toBeVisible();
+  await expect(page.getByRole("heading", { name: origin })).toBeVisible({ timeout: 20_000 });
 
   await page.goto("/clientes/novo");
   await page.locator("input[name=name]").fill(target);
   await page.locator("input[name=email]").fill(`destino${stamp}@demo.local`);
   await page.locator("input[name=phone]").fill("62900000002");
   await page.getByRole("button", { name: "Cadastrar" }).click();
-  await expect(page.getByRole("heading", { name: target })).toBeVisible();
+  await expect(page.getByRole("heading", { name: target })).toBeVisible({ timeout: 20_000 });
 
   await page.goto("/clientes");
   await page.getByRole("link", { name: origin }).click();

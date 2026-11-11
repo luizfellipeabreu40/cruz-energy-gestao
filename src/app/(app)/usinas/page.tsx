@@ -1,52 +1,109 @@
 import Link from "next/link";
 import { and, eq, isNull } from "drizzle-orm";
-import { Badge, ButtonLink, PageHeader } from "@/components/ui";
+import { Check, Download, Filter, MoreHorizontal, Plus, WifiOff, X } from "lucide-react";
+import { Avatar, Delta } from "@/components/ui";
 import { db } from "@/db";
-import { plants } from "@/db/schema";
+import { plants, users } from "@/db/schema";
 import { PLANT_STATUS_LABEL } from "@/domain/labels";
-import { kwhLabel } from "@/lib/format";
 import { readSession } from "@/lib/session";
 import { syncNow } from "@/server/actions";
 import { bulkPlants, importPortalPlants } from "@/server/record";
 
-export default async function UsinasPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  const { status } = await searchParams;
+const STATUS_ORDER = ["normal", "offline", "parcialmente_offline", "alarme", "sem_comunicacao", "aguardando_integracao"] as const;
+
+function statusIcon(status: string) {
+  if (status === "normal") return <span className="grid h-6 w-6 place-items-center rounded-full bg-emerald-500 text-white"><Check size={14} /></span>;
+  if (status === "sem_comunicacao") return <span className="grid h-6 w-6 place-items-center rounded-full bg-[#f4857f] text-white"><WifiOff size={13} /></span>;
+  if (status === "alarme") return <span className="grid h-6 w-6 place-items-center rounded-full bg-red-500 text-white"><X size={13} /></span>;
+  if (status === "offline" || status === "parcialmente_offline") return <span className="grid h-6 w-6 place-items-center rounded-full bg-amber-400 text-white"><WifiOff size={13} /></span>;
+  return <span className="grid h-6 w-6 place-items-center rounded-full bg-slate-300 text-white"><X size={13} /></span>;
+}
+
+export default async function UsinasPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
+  const { status, q } = await searchParams;
   const session = await readSession();
   const rows = await db().select().from(plants).where(and(eq(plants.organizationId, session!.organizationId), isNull(plants.deletedAt)));
+  const people = await db().select().from(users).where(eq(users.organizationId, session!.organizationId));
   const visible = rows.filter((plant) => !plant.mergedIntoId);
-  const filtered = status ? visible.filter((plant) => plant.status === status) : visible;
+  const filtered = visible.filter((plant) => (!status || plant.status === status) && (!q || plant.name.toLowerCase().includes(q.toLowerCase()) || (plant.city || "").toLowerCase().includes(q.toLowerCase())));
+  const counts = visible.reduce<Record<string, number>>((acc, plant) => ({ ...acc, [plant.status]: (acc[plant.status] || 0) + 1 }), {});
+  const tones = ["bg-emerald-500", "bg-slate-400", "bg-amber-400", "bg-red-500", "bg-[#f4857f]", "bg-sky-500"];
+
   return (
-    <div>
-      <PageHeader title="Usinas" description="Monitoramento Solplanet em modo simulado, com geração, PR e plano da usina." actions={<><ButtonLink href="/usinas/nova">Nova usina</ButtonLink><ButtonLink href="/usinas/mapa" variant="outline">Mapa</ButtonLink><form action={importPortalPlants}><button className="rounded-full border border-line bg-paper px-4 py-2 text-sm font-semibold" type="submit">Importar do portal</button></form><form action={syncNow}><button className="rounded-full bg-leaf px-4 py-2 text-sm font-semibold text-white" type="submit">Sincronizar</button></form></>} />
-      <form action={bulkPlants}>
-      <div className="mb-3 flex flex-wrap gap-2">
-        <button name="bulk" value="excluir" className="rounded-full border border-line px-3 py-1 text-sm">Excluir selecionadas</button>
-        <button name="bulk" value="plano" className="rounded-full border border-line px-3 py-1 text-sm">Marcar plano SPE</button>
-        <input type="hidden" name="plan" value="spe" />
-        <input name="tag" placeholder="Tag em massa" className="rounded-full border border-line px-3 py-1 text-sm" />
-        <button name="bulk" value="tag" className="rounded-full border border-line px-3 py-1 text-sm">Aplicar tag</button>
+    <div className="space-y-3">
+      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-6">
+        {STATUS_ORDER.map((key, index) => (
+          <Link key={key} href={`/usinas?status=${key}`} className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2.5">
+            <span className={`grid h-6 w-6 place-items-center rounded-full text-white ${tones[index]}`}>{index === 0 ? <Check size={12} /> : index === 4 ? <WifiOff size={12} /> : <X size={12} />}</span>
+            <span>
+              <span className="block text-[11px] text-muted">{PLANT_STATUS_LABEL[key]}</span>
+              <span className="text-sm font-bold">{counts[key] || 0}<span className="font-normal text-muted"> / {visible.length}</span></span>
+            </span>
+          </Link>
+        ))}
       </div>
-      <div className="table-wrap rounded-3xl border border-line bg-paper">
-        <table className="data">
-          <thead><tr><th></th><th>Nome</th><th>Local</th><th>Plano</th><th>kWp</th><th>1D</th><th>30D</th><th>PR mês</th><th>Status</th><th>Portal</th></tr></thead>
-          <tbody>
-            {filtered.map((plant) => (
-              <tr key={plant.id}>
-                <td><input type="checkbox" name="id" value={plant.id} /></td>
-                <td><Link className="font-semibold text-pine" href={`/usinas/${plant.id}`}>{plant.name}</Link> <Link className="text-xs text-leaf" href={`/usinas/${plant.id}/editar`}>editar</Link></td>
-                <td>{plant.city}/{plant.state}</td>
-                <td className="uppercase">{plant.plan}</td>
-                <td>{plant.powerKwp}</td>
-                <td>{kwhLabel(plant.production1d)}</td>
-                <td>{kwhLabel(plant.production30d)}</td>
-                <td>{plant.performanceRatioMonth ?? "—"}%</td>
-                <td><Badge tone={plant.status === "normal" ? "mist" : "amber"}>{PLANT_STATUS_LABEL[plant.status]}</Badge></td>
-                <td>{plant.portal || "—"}</td>
+      <form id="plant-search" action="/usinas" />
+      <form action={bulkPlants} className="overflow-hidden rounded-lg border border-border bg-card">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
+          <input form="plant-search" name="q" defaultValue={q} placeholder="Search your plants..." className="h-8 w-56 rounded-md border border-border bg-canvas px-2 text-xs outline-none" />
+          <details className="relative">
+            <summary className="flex h-8 cursor-pointer list-none items-center gap-1 rounded-md border border-border px-2 text-xs"><Filter size={13} /> Filter</summary>
+            <div className="absolute z-20 mt-1 w-56 rounded-lg border border-border bg-popover p-2 text-xs shadow-lg">
+              <p className="mb-1 font-bold">Advanced filters</p>
+              {STATUS_ORDER.map((key) => <Link key={key} className="block rounded px-2 py-1 hover:bg-secondary" href={`/usinas?status=${key}`}>{PLANT_STATUS_LABEL[key]}</Link>)}
+              <Link className="mt-1 block font-bold text-brand" href="/usinas">Limpar</Link>
+            </div>
+          </details>
+          <Link href="/usinas/nova" className="inline-flex h-8 items-center gap-1 rounded-md bg-brand px-3 text-xs font-bold text-white"><Plus size={13} /> Add plant</Link>
+          <div className="ml-auto flex items-center gap-1">
+            <button className="grid h-8 w-8 place-items-center rounded-md border border-border" type="submit" formAction={syncNow} title="Sincronizar"><Download size={14} /></button>
+            <button className="grid h-8 w-8 place-items-center rounded-md border border-border" formAction={importPortalPlants} title="Importar do portal"><MoreHorizontal size={14} /></button>
+            <Link href="/usinas/mapa" className="grid h-8 w-8 place-items-center rounded-md border border-border text-xs">Map</Link>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2 border-b border-border px-3 py-2 text-[11px]">
+          <button name="bulk" value="excluir" className="rounded-md border border-border px-2 py-1">Excluir selecionadas</button>
+          <button name="bulk" value="plano" className="rounded-md border border-border px-2 py-1">Marcar plano SPE</button>
+          <input type="hidden" name="plan" value="spe" />
+          <input name="tag" placeholder="Tag em massa" className="h-7 rounded-md border border-border px-2" />
+          <button name="bulk" value="tag" className="rounded-md border border-border px-2 py-1">Aplicar tag</button>
+        </div>
+        <div className="table-wrap">
+          <table className="data">
+            <thead>
+              <tr>
+                <th></th><th>Photo</th><th>Name</th><th>Location</th><th>Plan</th><th>Power</th><th>1D</th><th>30D</th><th>12M</th><th>Monthly PR</th><th>Yearly PR</th><th>Status</th><th>Assignee</th><th>Portal</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {filtered.map((plant) => {
+                const owner = people.find((person) => person.id === plant.assigneeUserId);
+                return (
+                  <tr key={plant.id}>
+                    <td><input type="checkbox" name="id" value={plant.id} /></td>
+                    <td><span className="grid h-8 w-12 place-items-center rounded bg-sky-100 text-[10px] font-bold text-brand">kWp</span></td>
+                    <td><Link className="font-bold text-brand" href={`/usinas/${plant.id}`}>{plant.name}</Link></td>
+                    <td>{plant.city}</td>
+                    <td><span className="rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-brand">{plant.plan}</span></td>
+                    <td>{Number(plant.powerKwp).toLocaleString("pt-BR")} kWp</td>
+                    <td><Delta value={null} /></td>
+                    <td><Delta value={null} /></td>
+                    <td><Delta value={null} /></td>
+                    <td>{plant.performanceRatioMonth ? `${plant.performanceRatioMonth}%` : "0%"}</td>
+                    <td>{plant.performanceRatioYear ? `${plant.performanceRatioYear}%` : "0%"}</td>
+                    <td title={PLANT_STATUS_LABEL[plant.status]}>{statusIcon(plant.status)}</td>
+                    <td>{owner ? <Avatar name={owner.name} /> : <span className="text-muted">—</span>}</td>
+                    <td className="text-[11px] text-muted">{plant.portal || "—"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div className="flex items-center justify-between px-3 py-2 text-[11px] text-muted">
+          <span>Registros por página <b className="text-foreground">10</b></span>
+          <span className="rounded border border-border px-2 py-0.5 text-foreground">1</span>
+        </div>
       </form>
     </div>
   );

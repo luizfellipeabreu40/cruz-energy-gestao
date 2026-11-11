@@ -11,5 +11,5 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const [user] = await db().select().from(users).where(eq(users.id, session.id));
   if (!user || !user.active) redirect("/login");
   const [{ count }] = await db().select({ count: sql<number>`count(*)` }).from(conversations).where(eq(conversations.unread, true));
-  return <Shell name={user.name} role={user.role} unread={Number(count)}>{children}</Shell>;
+  return <Shell name={user.name} role={user.role} email={user.email} unread={Number(count)}>{children}</Shell>;
 }

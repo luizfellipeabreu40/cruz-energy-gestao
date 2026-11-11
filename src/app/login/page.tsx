@@ -1,37 +1,42 @@
+import { CruzMark } from "@/components/brand";
 import { login } from "@/server/actions";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
   const params = await searchParams;
   return (
-    <main className="grid min-h-screen lg:grid-cols-2">
-      <section className="hidden bg-pine px-12 py-16 text-sand lg:block">
-        <p className="text-sm uppercase tracking-[0.2em] text-[#b7d7c6]">Cruz Energy</p>
-        <h1 className="mt-6 max-w-md text-5xl font-semibold leading-tight">A geração compartilhada, com a conta na mesa.</h1>
-        <p className="mt-6 max-w-md text-lg text-[#d5e7dc]">Usinas, unidades consumidoras, faturas da Equatorial Goiás e cobranças em boleto ou PIX — num painel só da Cruz.</p>
-      </section>
-      <section className="flex items-center justify-center px-6 py-16">
-        <form action={login} className="w-full max-w-md rounded-3xl border border-line bg-paper p-8">
-          <h2 className="text-2xl font-semibold text-pine">Entrar</h2>
-          <p className="mt-1 text-sm text-muted">Use uma conta de demonstração. Senha: cruz-demo</p>
-          {params.erro ? <p className="mt-4 rounded-xl bg-[#f8e4e1] px-3 py-2 text-sm text-clay">{params.erro}</p> : null}
-          <label className="mt-6 block text-sm font-medium">E-mail
-            <input data-testid="login-email" name="email" type="email" required defaultValue="marina.owner@cruzenergy.demo" className="mt-1 w-full rounded-xl border border-line px-3 py-2" />
-          </label>
-          <label className="mt-4 block text-sm font-medium">Senha
-            <input data-testid="login-password" name="password" type="password" required defaultValue="cruz-demo" className="mt-1 w-full rounded-xl border border-line px-3 py-2" />
-          </label>
-          <label className="mt-4 block text-sm font-medium">Código do autenticador (se o 2FA estiver ligado)
-            <input name="code" inputMode="numeric" className="mt-1 w-full rounded-xl border border-line px-3 py-2" />
-          </label>
-          <button data-testid="login-submit" className="mt-6 w-full rounded-full bg-leaf py-3 font-semibold text-white" type="submit">Acessar o painel</button>
-          <ul className="mt-6 space-y-1 text-xs text-muted">
-            <li>marina.owner@cruzenergy.demo · proprietária</li>
-            <li>carlos.admin@cruzenergy.demo · administrador</li>
-            <li>ana.membro@cruzenergy.demo · membro</li>
-            <li>cliente.alfa@cruzenergy.demo · cliente Maria Alfa</li>
-          </ul>
-        </form>
-      </section>
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#f7f8fa] px-4 py-10">
+      <div className="mb-6 flex w-full max-w-[420px] items-center justify-between">
+        <CruzMark className="h-9 w-9 text-lg" />
+        <p className="text-xs text-slate-500">Need help? <a className="underline" href="mailto:contato@cruzenergy.demo">Get in touch</a></p>
+      </div>
+      <form action={login} className="w-full max-w-[420px] rounded-lg border border-[#e6e8ee] bg-white p-6 shadow-sm">
+        <h1 className="text-[22px] font-bold text-slate-900">Log in to your account</h1>
+        <p className="mt-1 text-xs text-slate-500">Shared generation management in one place.</p>
+        {params.erro ? <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-xs text-red-600">{params.erro}</p> : null}
+        <label className="mt-5 block text-xs font-bold text-slate-700">Email
+          <input data-testid="login-email" name="email" type="email" required placeholder="youremail@company.com" defaultValue="marina.owner@cruzenergy.demo" className="mt-1 h-9 w-full rounded-md border border-slate-200 px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-[#0692e3]/30" />
+        </label>
+        <label className="mt-4 block text-xs font-bold text-slate-700">Password
+          <input data-testid="login-password" name="password" type="password" required defaultValue="cruz-demo" className="mt-1 h-9 w-full rounded-md border border-slate-200 px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-[#0692e3]/30" />
+        </label>
+        <div className="mt-3 flex items-center justify-between text-xs">
+          <label className="flex items-center gap-2 text-slate-600"><input name="remember" type="checkbox" defaultChecked className="accent-[#0692e3]" /> Remember me</label>
+          <a className="font-bold text-brand" href="mailto:contato@cruzenergy.demo">Forgot your password?</a>
+        </div>
+        <button data-testid="login-submit" className="mt-4 h-9 w-full rounded-md bg-brand text-sm font-bold text-white" type="submit">Access my account</button>
+        <div className="my-4 flex items-center gap-3 text-[10px] tracking-wide text-slate-400">
+          <span className="h-px flex-1 bg-slate-200" /> OR CONTINUE WITH <span className="h-px flex-1 bg-slate-200" />
+        </div>
+        <button type="button" className="flex h-9 w-full items-center justify-center gap-2 rounded-md border border-slate-200 text-sm">
+          <span className="font-bold text-[#4285F4]">G</span> Continue with Google
+        </button>
+        <details className="mt-4 text-[11px] text-slate-500">
+          <summary>Código do autenticador, se o 2FA estiver ligado</summary>
+          <input name="code" inputMode="numeric" className="mt-2 h-8 w-full rounded-md border border-slate-200 px-2" />
+        </details>
+      </form>
+      <p className="mt-6 text-center text-[11px] text-slate-400">Terms of use · Privacy policy · Help center</p>
+      <p className="mt-2 text-center text-[11px] text-slate-400">Demonstração: marina.owner@cruzenergy.demo · senha cruz-demo</p>
     </main>
   );
 }

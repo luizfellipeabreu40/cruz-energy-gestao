@@ -1,33 +1,170 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: Lato;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/lato-latin-ext-400-normal-CK4GAP86.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: Lato;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/lato-latin-400-normal-BEhtfm5r.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Lato;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/lato-latin-ext-700-normal-C6gwlRgY.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: Lato;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/lato-latin-700-normal-BUGMgin4.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 217.2 32.6% 17.5%;
+  --card: 0 0% 100%;
+  --card-foreground: 217.2 32.6% 17.5%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 217.2 32.6% 17.5%;
+  --primary: 201 95% 46%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 40% 96.1%;
+  --secondary-foreground: 217.2 32.6% 17.5%;
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --accent: 210 40% 96.1%;
+  --accent-foreground: 217.2 32.6% 17.5%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 201 95% 46%;
+  --radius: 0.5rem;
+  --sidebar-background: 210 40% 98%;
+  --sidebar-foreground: 217.2 32.6% 17.5%;
+  --sidebar-accent: 201 95% 46%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-border: 214.3 31.8% 91.4%;
+  --canvas: 210 40% 98%;
+  --brand: #0692e3;
+  --banner: #0093b8;
+}
+
+.dark {
+  --background: 240 10% 3.9%;
+  --foreground: 0 0% 98%;
+  --card: 240 5.9% 10%;
+  --card-foreground: 0 0% 98%;
+  --popover: 240 5.9% 10%;
+  --popover-foreground: 0 0% 98%;
+  --primary: 201 95% 46%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 240 3.7% 15.9%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 240 3.7% 15.9%;
+  --muted-foreground: 240 5% 64.9%;
+  --accent: 240 5.3% 26.1%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 240 5.3% 26.1%;
+  --input: 240 5.9% 10%;
+  --ring: 201 95% 46%;
+  --sidebar-background: 240 5.9% 10%;
+  --sidebar-foreground: 240 4.8% 95.9%;
+  --sidebar-accent: 240 3.7% 15.9%;
+  --sidebar-accent-foreground: 240 4.8% 95.9%;
+  --sidebar-border: 240 3.7% 15.9%;
+  --canvas: 240 10% 3.9%;
+}
+
 @theme inline {
-  --font-sans: var(--font-outfit);
-  --color-ink: #17241c;
-  --color-pine: #12382c;
-  --color-leaf: #1c7a4d;
-  --color-mist: #e7f3ec;
-  --color-sand: #f3efe6;
-  --color-paper: #fffdf8;
-  --color-line: #e3daca;
-  --color-amber: #b7791f;
-  --color-clay: #8d3b32;
-  --color-muted: #5e6b62;
+  --font-sans: Lato, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-popover: hsl(var(--popover));
+  --color-primary: var(--brand);
+  --color-secondary: hsl(var(--secondary));
+  --color-muted: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-destructive: hsl(var(--destructive));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: var(--brand);
+  --color-canvas: hsl(var(--canvas));
+  --color-brand: #0692e3;
+  --color-banner: #0093b8;
+  --color-ink: hsl(var(--foreground));
+  --color-pine: hsl(var(--foreground));
+  --color-leaf: #0692e3;
+  --color-mist: #e0f2fe;
+  --color-sand: hsl(var(--canvas));
+  --color-paper: hsl(var(--card));
+  --color-line: hsl(var(--border));
+  --color-amber: #b45309;
+  --color-clay: #dc2626;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
 }
 
 * { box-sizing: border-box; }
 html, body { min-height: 100%; }
 body {
   margin: 0;
-  background: var(--color-sand);
-  color: var(--color-ink);
-  font-family: var(--font-outfit), "Segoe UI", sans-serif;
+  background: hsl(var(--canvas));
+  color: hsl(var(--foreground));
+  font-family: Lato, ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 14px;
 }
-a { color: inherit; }
+a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; }
-::selection { background: #d7ecdf; }
+::selection { background: #bae6fd; }
 
 .table-wrap { overflow-x: auto; }
-table.data { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-table.data th { text-align: left; font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-muted); padding: 0.7rem 0.8rem; border-bottom: 1px solid var(--color-line); }
-table.data td { padding: 0.75rem 0.8rem; border-bottom: 1px solid #efe8da; vertical-align: top; }
-table.data tr:hover td { background: #fbf8f2; }
+table.data { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.data th {
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  padding: 10px 12px;
+  border-bottom: 1px solid hsl(var(--border));
+  white-space: nowrap;
+  background: hsl(var(--card));
+}
+.dark table.data th { color: #a1a1aa; }
+table.data td {
+  padding: 10px 12px;
+  border-bottom: 1px solid hsl(var(--border));
+  vertical-align: middle;
+  color: hsl(var(--foreground));
+  white-space: nowrap;
+}
+table.data tr:hover td { background: hsl(var(--muted)); }
+.panel {
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  border-radius: 8px;
+}

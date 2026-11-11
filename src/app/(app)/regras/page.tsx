@@ -15,7 +15,11 @@ export default async function RegrasPage() {
   const commissions = await db().select().from(commissionRuleGroups).where(eq(commissionRuleGroups.organizationId, session!.organizationId));
   return (
     <div>
-      <PageHeader title="Regras" description="Cinco grupos de cobrança da Cruz, duas regras de investidor e a comissão Liel. O padrão da conta é Boleto único." actions={<><ButtonLink href="/regras/cobranca/nova">Nova cobrança</ButtonLink><ButtonLink href="/regras/investidor/nova" variant="outline">Novo investidor</ButtonLink><ButtonLink href="/regras/comissao/nova" variant="outline">Nova comissão</ButtonLink></>} />
+      <PageHeader title="Regras de cobrança e remuneração" description="Configure regras de cobranças, juros e multas a seus clientes e regras de remuneração de investidores." actions={<><ButtonLink href="/regras/cobranca/nova">Nova cobrança</ButtonLink><ButtonLink href="/regras/investidor/nova" variant="outline">Novo investidor</ButtonLink><ButtonLink href="/regras/comissao/nova" variant="outline">Nova comissão</ButtonLink></>} />
+      <div className="mb-4 rounded-lg border border-sky-200 bg-sky-50 p-3 text-xs text-sky-900 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-100">
+        <p className="font-bold">Grupos de regras</p>
+        <p>O padrão da conta é Boleto único. Cada grupo abaixo continua editável campo a campo.</p>
+      </div>
       <div className="grid gap-4">
         {billing.map((rule) => (
           <Card key={rule.id}>

@@ -138,6 +138,10 @@ export default async function ConfigPage({ searchParams }: { searchParams: Promi
         </form>
         <ul className="mt-2 text-xs text-muted">{hooks.map((hook) => <li key={hook.id}>{hook.name} · {hook.url} · entregas {deliveries.filter((item) => item.webhookId === hook.id).length}</li>)}</ul>
       </Card>
+      <Card id="rewards">
+        <h2 className="font-semibold">Rewards</h2>
+        <p className="mt-2 text-sm text-muted">A conta de demonstração não usa programa de recompensas.</p>
+      </Card>
       <Card id="limites">
         <h2 className="font-semibold">Limites</h2>
         <p className="text-sm">Conta única, plano {org?.plan}. Regras de cobrança: {rules.length}. Automações: {autos[0]?.n}. Sem franquia comercial — a Cruz não revende o sistema (Q-60).</p>

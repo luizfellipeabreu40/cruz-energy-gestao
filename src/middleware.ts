@@ -2,7 +2,7 @@ import { jwtVerify } from "jose";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const PUBLIC_PREFIXES = ["/login", "/c/", "/u/", "/captacao", "/api/cron", "/api/webhooks", "/api/inbound", "/api/v1", "/api/dev", "/api/files"];
+const PUBLIC_PREFIXES = ["/login", "/c/", "/u/", "/captacao", "/fonts", "/api/cron", "/api/webhooks", "/api/inbound", "/api/v1", "/api/dev", "/api/files"];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
+import { EnergyCharts, type MonthPoint } from "@/components/energy-charts";
 import { Badge, Card, PageHeader, Stat } from "@/components/ui";
 import { db } from "@/db";
 import { consumerUnits, customers, devices, energyBills, energyBillPlants, plantGenerations, plants, tickets, timelineEvents, charges } from "@/db/schema";
@@ -47,10 +48,25 @@ export default async function UsinaPage({ params, searchParams }: { params: Prom
         </form>
       ))}
       <div className="mb-4 flex flex-wrap gap-2 text-sm">
-        {TABS.map((tab) => <Link key={tab} className={`rounded-full px-3 py-1 ${aba === tab ? "bg-pine text-white" : "bg-paper"}`} href={`/usinas/${id}?aba=${tab}`}>{tab}</Link>)}
+        {TABS.map((tab) => <Link key={tab} className={`rounded-md px-3 py-1 text-xs ${aba === tab ? "bg-brand text-white" : "border border-border bg-card"}`} href={`/usinas/${id}?aba=${tab}`}>{tab}</Link>)}
         <Link className="rounded-full bg-paper px-3 py-1" href={`/usinas/${id}?aba=chamados`}>chamados ({ticketRows.length})</Link>
       </div>
       {aba === "visao" ? (
+        <div className="space-y-3">
+          {(() => {
+            const labels = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+            const consumo = ucs.reduce((acc, uc) => acc + Number(uc.avgConsumption || 0), 0);
+            const months: MonthPoint[] = labels.map((label, index) => {
+              const generated = generation.filter((point) => Number(String(point.date).slice(5, 7)) === index + 1).reduce((acc, point) => acc + Number(point.energyKwh || 0), 0);
+              const gerada = generated || Number(plant.monthlyEstimate?.[index] || 0);
+              const billed = chargeRows.filter((charge) => Number(String(charge.monthReference).slice(5, 7)) === index + 1).reduce((acc, charge) => acc + Number(charge.amount), 0);
+              return { label, consumo, saldoAcumulado: Number(ucs.reduce((acc, uc) => acc + Number(uc.creditBalance || 0), 0)), gerada, saldoUtilizado: Math.min(gerada, consumo), usina: 0, consumidor: billed, investidor: 0 };
+            });
+            const paid = ucs.filter((uc) => uc.billingStatus === "recebido").length;
+            const waiting = ucs.filter((uc) => uc.billingStatus === "aguardando").length;
+            const overdue = ucs.filter((uc) => uc.billingStatus === "vencido").length;
+            return <EnergyCharts months={months} paid={paid} waiting={waiting} overdue={overdue} open={Math.max(ucs.length - paid - waiting - overdue, 0)} />;
+          })()}
         <div className="grid gap-4 md:grid-cols-4">
           <Stat label="Hoje" value={kwhLabel(plant.production1d)} />
           <Stat label="30 dias" value={kwhLabel(plant.production30d)} />
@@ -66,6 +82,7 @@ export default async function UsinaPage({ params, searchParams }: { params: Prom
             </div>
             <p className="mt-2 text-xs text-muted">{generation.length} dias na série. Economia e equivalências ficam no relatório mensal.</p>
           </Card>
+        </div>
         </div>
       ) : null}
       {aba === "dispositivos" ? (
