@@ -131,6 +131,8 @@ export type OrgSettings = {
   kmAvoidedPerKwh: number;
   credentialErrorAfter: number;
   earlyPaymentDiscountEnabled: boolean;
+  dashboardCards?: Record<string, boolean>;
+  savedCustomerFilters?: { name: string; q: string }[];
 };
 
 export const DEFAULT_SETTINGS: OrgSettings = {

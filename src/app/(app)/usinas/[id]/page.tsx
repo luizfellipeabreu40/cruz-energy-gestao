@@ -3,12 +3,13 @@ import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { Badge, Card, PageHeader, Stat } from "@/components/ui";
 import { db } from "@/db";
-import { consumerUnits, devices, plantGenerations, plants, tickets } from "@/db/schema";
+import { consumerUnits, customers, devices, energyBills, energyBillPlants, plantGenerations, plants, tickets, timelineEvents, charges } from "@/db/schema";
 import { PLANT_STATUS_LABEL } from "@/domain/labels";
-import { brl, kwhLabel } from "@/lib/format";
+import { brl, kwhLabel, monthBr } from "@/lib/format";
 import { makeReport, syncNow } from "@/server/actions";
+import { mergePlants, undoPlantMerge } from "@/server/record";
 
-const TABS = ["visao", "dispositivos", "ucs", "regras", "info"] as const;
+const TABS = ["visao", "atual", "timeline", "dispositivos", "clientes", "ucs", "distribuicao", "faturas", "cobrancas", "regras", "info"] as const;
 
 export default async function UsinaPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ aba?: string }> }) {
   const { id } = await params;
@@ -19,9 +20,32 @@ export default async function UsinaPage({ params, searchParams }: { params: Prom
   const ucs = await db().select().from(consumerUnits).where(and(eq(consumerUnits.plantId, id)));
   const generation = await db().select().from(plantGenerations).where(eq(plantGenerations.plantId, id));
   const ticketRows = await db().select().from(tickets).where(eq(tickets.plantId, id));
+  const allPlants = await db().select().from(plants).where(eq(plants.organizationId, plant.organizationId));
+  const mergedSources = allPlants.filter((item) => item.mergedIntoId === plant.id);
+  const events = await db().select().from(timelineEvents).where(eq(timelineEvents.entityId, id));
+  const billLinks = await db().select().from(energyBillPlants).where(eq(energyBillPlants.plantId, id));
+  const billRows = billLinks.length ? await db().select().from(energyBills) : [];
+  const plantBills = billRows.filter((bill) => billLinks.some((link) => link.billId === bill.id));
+  const chargeRows = await db().select().from(charges).where(eq(charges.plantId, id));
+  const people = await db().select().from(customers);
   return (
     <div>
-      <PageHeader eyebrow={plant.city || ""} title={plant.name} description={`${plant.powerKwp} kWp · ${plant.portal || "sem portal"} · plano ${plant.plan.toUpperCase()}`} actions={<Badge>{PLANT_STATUS_LABEL[plant.status]}</Badge>} />
+      <PageHeader eyebrow={plant.city || ""} title={plant.name} description={`${plant.powerKwp} kWp · ${plant.portal || "sem portal"} · plano ${plant.plan.toUpperCase()}${plant.isCluster ? " · usina mesclada" : ""}`} actions={<><Badge>{PLANT_STATUS_LABEL[plant.status]}</Badge><Link className="rounded-full border border-line bg-paper px-4 py-2 text-sm" href={`/usinas/${id}/editar`}>Editar</Link></>} />
+      <form action={mergePlants} className="mb-4 flex flex-wrap items-end gap-2 text-sm">
+        <input type="hidden" name="sourceId" value={plant.id} />
+        <label>Mesclar esta usina em
+          <select name="targetId" className="ml-2 rounded-xl border border-line px-3 py-2">
+            {allPlants.filter((item) => item.id !== plant.id && !item.mergedIntoId && !item.deletedAt).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </label>
+        <button className="rounded-full bg-pine px-4 py-2 font-semibold text-white" type="submit">Mesclar</button>
+      </form>
+      {mergedSources.map((item) => (
+        <form key={item.id} action={undoPlantMerge} className="mb-2 text-sm">
+          <input type="hidden" name="sourceId" value={item.id} />
+          {item.name} está mesclada aqui. <button className="font-semibold text-leaf">Desfazer mesclagem</button>
+        </form>
+      ))}
       <div className="mb-4 flex flex-wrap gap-2 text-sm">
         {TABS.map((tab) => <Link key={tab} className={`rounded-full px-3 py-1 ${aba === tab ? "bg-pine text-white" : "bg-paper"}`} href={`/usinas/${id}?aba=${tab}`}>{tab}</Link>)}
         <Link className="rounded-full bg-paper px-3 py-1" href={`/usinas/${id}?aba=chamados`}>chamados ({ticketRows.length})</Link>
@@ -69,6 +93,12 @@ export default async function UsinaPage({ params, searchParams }: { params: Prom
           <p className="mt-2 text-sm text-muted">Estimativa mensal (kWh): {(plant.monthlyEstimate ?? []).join(" · ") || "não calculada"}</p>
         </Card>
       ) : null}
+      {aba === "atual" ? <Card><h2 className="font-semibold">Agora</h2>{deviceRows.map((device) => <p key={device.id} className="text-sm">{device.name}: {device.instantPowerKw} kW · {device.status}</p>)}<p className="mt-2 text-sm text-muted">Geração de hoje {kwhLabel(plant.production1d)}.</p></Card> : null}
+      {aba === "timeline" ? <Card>{events.length ? events.map((event) => <p key={event.id}>{event.title} · {event.body}</p>) : <p className="text-sm text-muted">Sem eventos nesta usina.</p>}</Card> : null}
+      {aba === "clientes" ? <Card>{ucs.map((uc) => <p key={uc.id}>{people.find((person) => person.id === uc.customerId)?.name} · <Link href={`/unidades/${uc.id}`}>{uc.nome}</Link></p>)}</Card> : null}
+      {aba === "distribuicao" ? <Card><Link className="font-semibold text-leaf" href="/unidades/distribuicao">Abrir a distribuição do mês</Link></Card> : null}
+      {aba === "faturas" ? <Card>{plantBills.map((bill) => <p key={bill.id}><Link href={`/faturas/${bill.id}`}>{bill.installationNumber}</Link> · {monthBr(String(bill.referenceMonth))} · {brl(bill.accountValue)}</p>)}</Card> : null}
+      {aba === "cobrancas" ? <Card>{chargeRows.map((charge) => <p key={charge.id}><Link href={`/cobrancas/${charge.id}`}>#{charge.numberBilling}</Link> · {brl(charge.amount)} · {charge.status}</p>)}{!chargeRows.length ? <p>Nenhuma cobrança.</p> : null}</Card> : null}
       {aba === "chamados" ? <Card>{ticketRows.map((ticket) => <p key={ticket.id}><Link href={`/chamados/${ticket.id}`}>{ticket.title}</Link> · {ticket.status}</p>)}{!ticketRows.length ? <p>Nenhum chamado nesta usina.</p> : null}</Card> : null}
     </div>
   );

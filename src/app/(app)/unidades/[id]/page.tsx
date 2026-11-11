@@ -7,6 +7,7 @@ import { consumerUnits, customers, energyBills, energyCreditSources, timelineEve
 import { UC_BILLING_LABEL } from "@/domain/labels";
 import { brl, kwhLabel, monthBr } from "@/lib/format";
 import { num } from "@/server/map";
+import { updateUcDiscount } from "@/server/record";
 
 export default async function UnidadePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -39,7 +40,12 @@ export default async function UnidadePage({ params }: { params: Promise<{ id: st
         <Stat label="Multas" value={brl(multas)} />
         <Stat label="Economia inicial" value={brl(uc.totalSavingsSeed)} />
       </div>
-      <Card className="mt-4"><h2 className="font-semibold">Linha do tempo</h2>{events.length ? events.map((event) => <p key={event.id}>{event.title}</p>) : <p className="text-sm text-muted">Sem eventos ainda. Alterações de desconto passam a ser registradas daqui para a frente.</p>}</Card>
+      <form action={updateUcDiscount} className="mt-4 flex flex-wrap items-end gap-2 rounded-3xl border border-line bg-paper p-4">
+        <input type="hidden" name="id" value={uc.id} />
+        <label className="text-sm">Novo desconto (%)<input name="discount" type="number" step="0.01" defaultValue={uc.discountPercentage ?? ""} className="mt-1 block rounded-xl border border-line px-3 py-2" /></label>
+        <button className="rounded-full bg-leaf px-4 py-2 text-sm font-semibold text-white" type="submit">Atualizar desconto</button>
+      </form>
+      <Card className="mt-4"><h2 className="font-semibold">Linha do tempo</h2>{events.length ? events.map((event) => <p key={event.id}>{event.title}{event.body ? ` · ${event.body}` : ""}</p>) : <p className="text-sm text-muted">Sem eventos ainda. A troca de desconto fica registrada aqui.</p>}</Card>
       <p className="mt-3 text-sm text-muted">Fórmulas personalizadas: {JSON.stringify(uc.customFields)} — expressões não confirmadas permanecem vazias.</p>
     </div>
   );

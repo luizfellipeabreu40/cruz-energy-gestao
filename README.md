@@ -68,13 +68,13 @@ Cron (também em `vercel.json`): sincronização Solplanet, fila de automações
 ## O que o sistema faz
 
 - Uma empresa só (Cruz Energy), papéis Proprietário, Administrador, Membro e Cliente, e nove interruptores de permissão.
-- Clientes, segmentos ligados a grupos de regras, UCs com fontes de crédito, rateio e prioridade, importação e exportação `.xlsx`.
-- Usinas com adaptador Solplanet, status, PR, mapa e link público.
-- Faturas da Equatorial por PDF, XML, formulário ou e-mail dinâmico, com auditoria de saldo.
-- Cinco grupos de cobrança da Cruz, regras de investidor (padrão e Liel) e comissão Liel de 5%.
+- Clientes em lista e quadro, mesclagem com desfazer, filtros salvos, segmentos, UCs com rateio e atualização em massa.
+- Usinas com formulário completo (nome, tags, imagem, 12 estimativas, kWp, capex, preço, moeda e endereço), importação pelo portal, mesclagem com desfazer, status, PR e mapa.
+- Faturas da Equatorial por PDF, XML, formulário ou e-mail, com edição posterior, ações em massa e auditoria de saldo.
+- Grupos de cobrança, investidor e comissão editáveis campo a campo, inclusive os cinco grupos da Cruz, o Liel a R$ 0,4698/kWh e a comissão de 5%.
 - Demonstrativo sem boleto e cobrança com boleto/PIX. Baixa manual calcula comissão.
-- Relatório mensal e relatório do investidor, inclusive lançamentos de chamado.
-- CRM: funis, tarefas, chamados, produtos e página pública `/captacao/economia`.
+- Relatório mensal (envio no dia 1 pelo cron) e relatório do investidor, inclusive lançamentos de chamado.
+- CRM: funis, tarefas com calendário, chamados com linha do tempo, políticas comerciais, contratos em PDF e a página `/captacao/economia`.
 - Automações com ação, condição e atraso. WhatsApp, ZapSign, NFS-e, telefonia e Instagram existem só como interface, sem envio.
 - API em `/api/v1?resource=plants&apikey=`, webhooks de saída e lixeira de 30 dias.
 

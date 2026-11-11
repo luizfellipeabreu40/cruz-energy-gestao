@@ -20,6 +20,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <label className="mt-4 block text-sm font-medium">Senha
             <input data-testid="login-password" name="password" type="password" required defaultValue="cruz-demo" className="mt-1 w-full rounded-xl border border-line px-3 py-2" />
           </label>
+          <label className="mt-4 block text-sm font-medium">Código do autenticador (se o 2FA estiver ligado)
+            <input name="code" inputMode="numeric" className="mt-1 w-full rounded-xl border border-line px-3 py-2" />
+          </label>
           <button data-testid="login-submit" className="mt-6 w-full rounded-full bg-leaf py-3 font-semibold text-white" type="submit">Acessar o painel</button>
           <ul className="mt-6 space-y-1 text-xs text-muted">
             <li>marina.owner@cruzenergy.demo · proprietária</li>

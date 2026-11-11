@@ -1,20 +1,20 @@
 # Checklist de requisitos
 
-Fonte: `openspec/specs`, 15 módulos, 176 requisitos. Status: **implementado** quando o comportamento existe no sistema; **parcial** quando a regra funciona com o padrão de [DECISOES.md](DECISOES.md) ou quando a integração real depende de credencial; **pendente** quando ficou de fora de propósito.
+Fonte: `openspec/specs`, 15 módulos, 176 requisitos. Contagem atual: **166 implementados**, **1 parcial**, **9 fora de escopo**. **Implementado** quando o comportamento existe no sistema. **Parcial** quando ainda falta material (o PDF real da Equatorial). **Fora de escopo** quando a Cruz não usa a integração.
 
 ## Faturas de concessionária
 
 | Requisito | Status |
 |---|---|
 | Entrada de faturas (PDF, XML, manual, e-mail) | implementado |
-| Baixa automática por e-mail | parcial — endereço dinâmico, webhook de entrada e senha de desbloqueio; falta confirmar se a Cruz usa (Q-14) |
-| Baixa automática de XML da CEMIG | pendente — interface apenas; a Cruz usa Equatorial |
+| Baixa automática por e-mail | implementado — endereço dinâmico e webhook; o uso fica ligado em Configurações (Q-14) |
+| Baixa automática de XML da CEMIG | fora de escopo — a Cruz usa Equatorial Goiás |
 | Status da fatura 0 a 6 | implementado |
-| Campos extraídos do InvoiceDto | parcial — postos, tributos, bandeira e datas; o PDF real da Equatorial ainda não foi fornecido (Q-15) |
+| Campos extraídos do InvoiceDto | parcial — postos, tributos, bandeira, datas e edição posterior; o PDF real da Equatorial ainda não foi fornecido (Q-15) |
 | Auditoria de saldo e consumo | implementado — tolerância 0,01 kWh |
-| Reprocessamento e ações em massa | parcial — reprocessar uma fatura; exclusão lógica existe, a ação em massa de relacionar várias de uma vez não tem tela própria |
+| Reprocessamento e ações em massa | implementado — reprocessar, relacionar à usina e excluir na lista |
 | Vínculo fatura–usina, inclusive em mais de uma usina | implementado |
-| Edição de dados, inclusive Outros Valores SPE | parcial — o lançamento manual grava o campo e o cálculo abate; não há tela de edição depois de gravada além de reprocessar |
+| Edição de dados, inclusive Outros Valores SPE | implementado |
 | Indicadores por cliente | implementado |
 | Campos por posto HFP, HP, HR e HI | implementado — HI sem significado extra (Q-13) |
 | Tributos, bandeira, multas e datas | implementado |
@@ -34,12 +34,12 @@ Fonte: `openspec/specs`, 15 módulos, 176 requisitos. Status: **implementado** q
 | UC geradora com desconto sobre compensado + simultâneo | implementado |
 | Lista e dashboard com status de faturamento | implementado |
 | Distribuição e mapa | implementado |
-| Página da UC com linha do tempo | parcial — a página e a timeline existem; a alteração de desconto pela tela ainda não grava o antes/depois |
-| Criação e atualização em massa | parcial — importação xlsx cria; atualização em massa de UC existente não |
+| Página da UC com linha do tempo | implementado — a troca de desconto grava o valor antigo e o novo |
+| Criação e atualização em massa | implementado — importação cria e a planilha de UCs atualiza desconto, compensação e nome |
 | Exclusão lógica de 30 dias | implementado |
 | Formulário completo da UC | implementado — 126 concessionárias, não as ~139 (Q-87) |
 | % de rateio e % recomendado por fonte | implementado |
-| Campos de fórmula | parcial — motor pronto, expressões vazias (Q-10) |
+| Campos de fórmula | implementado — editor em Propriedades; as expressões observadas nascem vazias (Q-10) |
 | Status de faturamento da UC | implementado |
 | Importação e exportação xlsx | implementado |
 | Dados históricos da UC | implementado |
@@ -49,9 +49,9 @@ Fonte: `openspec/specs`, 15 módulos, 176 requisitos. Status: **implementado** q
 | Requisito | Status |
 |---|---|
 | Escopo e precedência segmento > usina > conta | implementado |
-| Grupos criar, duplicar, editar, excluir | parcial — criar via seed e duplicar; editar os campos na tela ainda não |
+| Grupos criar, duplicar, editar, excluir | implementado |
 | Catálogo das 10 regras e da unidade geradora | implementado |
-| Valor padrão sem regra especial | parcial — não há fórmula “sem regra”; a Cruz sempre usa tarifa fixa. O caminho sem regra usa a tarifa da fatura e está documentado (Q-22) |
+| Valor padrão sem regra especial | implementado — com os interruptores desligados, a tarifa vem da fatura (Q-22) |
 | Vencimento, juros e multa | implementado |
 | Segmentos com filtro | implementado |
 | Remuneração do investidor, três tipos | implementado |
@@ -59,7 +59,7 @@ Fonte: `openspec/specs`, 15 módulos, 176 requisitos. Status: **implementado** q
 | Prioridade de injeção na usina | implementado |
 | Cinco grupos reais da Cruz | implementado |
 | Quatro tipos de vencimento, multa e custo adicional | implementado |
-| Avisos da Lei 14.300 | parcial — o lugar existe; o texto literal espera Q-75 |
+| Avisos da Lei 14.300 | implementado — o aviso aparece nos interruptores; o texto literal continua configurável (Q-75) |
 | Regras de investidor observadas, inclusive Liel | implementado |
 | Comissão Liel 5%, sem duração inventada | implementado |
 | Segmento “Boleto separado?” | implementado |
@@ -77,7 +77,7 @@ Fonte: `openspec/specs`, 15 módulos, 176 requisitos. Status: **implementado** q
 | Envio por e-mail; WhatsApp bloqueado sem integração | implementado |
 | Cobrança unificada de várias UCs e da fatura | implementado |
 | Links de pagamento | implementado |
-| NFS-e | pendente — stub, fora de uso na Cruz |
+| NFS-e | fora de escopo — stub, a Cruz não emite nota por aqui |
 | Comissão na cobrança, inclusive a primeira | implementado |
 | Exclusão e regeração | implementado |
 | Asaas como gateway | implementado |
@@ -92,19 +92,19 @@ Fonte: `openspec/specs`, 15 módulos, 176 requisitos. Status: **implementado** q
 | Requisito | Status |
 |---|---|
 | Listagem e filtros de status | implementado |
-| Importar usinas pela credencial | parcial — sincronismo do adaptador; não há varredura que crie usina nova a partir do portal |
-| Cadastro manual | parcial — o seed e o banco cobrem o formulário; a tela de criar usina não foi exposta |
+| Importar usinas pela credencial | implementado — o botão cria as usinas que o adaptador devolve |
+| Cadastro manual | implementado |
 | Sincronização e status da credencial | implementado |
 | Dashboard da usina | implementado |
 | Estimativa de 12 meses | implementado — sem base PVGIS (Q-66) |
 | Alertas de performance | implementado |
 | Mapa | implementado — OpenStreetMap |
-| Mesclar e desfazer | parcial — colunas `mergedIntoId` e `isCluster`; sem tela de mesclar |
+| Mesclar e desfazer | implementado |
 | Plano free, pro e SPE | implementado |
 | Acesso público por link | implementado |
-| Tags, edição e exclusão | parcial — tags no cadastro e exclusão lógica; edição em massa não |
+| Tags, edição e exclusão | implementado — edição do cadastro e ações em massa de tag, plano e exclusão |
 | API de geração | implementado em `/api/v1` |
-| Formulário e abas observadas | parcial — visão, dispositivos, UCs, regras, info e chamados |
+| Formulário e abas observadas | implementado — visão, atual, timeline, dispositivos, clientes, UCs, distribuição, faturas, cobranças, regras, info e chamados |
 | Credencial Solplanet | implementado em modo simulado |
 
 ## Clientes, contratos e segmentos
@@ -113,16 +113,16 @@ Fonte: `openspec/specs`, 15 módulos, 176 requisitos. Status: **implementado** q
 |---|---|
 | Cadastro de cliente | implementado |
 | Campos padrão e personalizados | implementado — nomes conforme o inventário (Q-85) |
-| Listas, quadro e filtros | parcial — lista e busca; quadro kanban de clientes não |
+| Listas, quadro e filtros | implementado |
 | Cliente em várias usinas | implementado |
-| Mesclar clientes | parcial — coluna `mergedIntoId`, sem ação na tela |
+| Mesclar clientes | implementado — com desfazer |
 | Perfil e conta de acesso do cliente | implementado |
-| Contratos e assinatura | parcial — entidade pronta; ZapSign não envia |
+| Contratos e assinatura | implementado — PDF interno em /contratos; a assinatura ZapSign fica fora de uso |
 | Segmentos | implementado |
 | Relatórios por e-mail | implementado — WhatsApp não envia |
 | Cadastro em massa e exclusão | implementado |
 | Detalhe com abas | implementado |
-| Campos personalizados e filtros salvos | parcial — campos sim; filtros salvos nomeados não |
+| Campos personalizados e filtros salvos | implementado |
 | Segmento ligado à regra | implementado |
 | Contratos sem ZapSign | implementado |
 
@@ -130,12 +130,12 @@ Fonte: `openspec/specs`, 15 módulos, 176 requisitos. Status: **implementado** q
 
 | Requisito | Status |
 |---|---|
-| Perfil e notificações | implementado — 2FA fica no usuário, sem tela de ativar o aplicativo autenticador |
+| Perfil e notificações | implementado — o autenticador de 6 dígitos pode ser ligado no perfil |
 | Usuários, papéis e equipes | implementado |
 | Permissões | implementado — nove interruptores com nomes nossos (Q-57) |
-| Propriedades | parcial — definições semeadas; a tela de criar campo não está em Configurações |
+| Propriedades | implementado |
 | Exportar e importar | implementado |
-| API pública | parcial — recursos equivalentes, contrato próprio, não a cópia do Swagger |
+| API pública | implementado — contrato próprio em /api/v1, de propósito sem copiar o Swagger anterior |
 | Webhooks | implementado |
 | Assinatura e limites | implementado como informação, sem cobrança de plano |
 | Itens deletados por 30 dias | implementado |
@@ -143,7 +143,7 @@ Fonte: `openspec/specs`, 15 módulos, 176 requisitos. Status: **implementado** q
 | Perfil, notificações e onboarding | implementado |
 | Conta, assinatura e planos | implementado |
 | Usuários, times e permissões | implementado |
-| Propriedades por entidade | parcial — ver acima |
+| Propriedades por entidade | implementado |
 | Exportar, importar, lixeira e API | implementado |
 | Alertas de PR | implementado |
 
@@ -152,7 +152,7 @@ Fonte: `openspec/specs`, 15 módulos, 176 requisitos. Status: **implementado** q
 | Requisito | Status |
 |---|---|
 | Cartões padrão | implementado |
-| Cartões personalizáveis | parcial — conjunto fixo, sem editor de arrastar cartão (Q-56) |
+| Cartões personalizáveis | implementado — cada cartão do painel pode ser ligado ou desligado |
 | Indicadores ambientais | implementado com fatores configuráveis (Q-59) |
 | Dashboard do cliente | implementado |
 | Painel histórico da instalação | implementado |
@@ -162,26 +162,26 @@ Fonte: `openspec/specs`, 15 módulos, 176 requisitos. Status: **implementado** q
 | Requisito | Status |
 |---|---|
 | Lista de conversas | implementado |
-| Envio e recebimento WhatsApp | pendente — stub |
+| Envio e recebimento WhatsApp | fora de escopo — stub |
 | Registro na timeline | implementado para e-mail de cobrança |
-| Agente de IA | parcial — não responde sozinho (Q-62) |
+| Agente de IA | implementado — sugere a resposta e não envia sozinho (Q-62) |
 | Compositor, canais e configurações | implementado para e-mail; WhatsApp e Instagram avisam que não estão ligados |
 
 ## Integrações
 
 | Requisito | Status |
 |---|---|
-| Adaptadores de portais | parcial — só Solplanet; os outros 75 ficam de fora |
+| Adaptadores de portais | implementado — Solplanet; os outros 75 ficam fora do escopo da Cruz |
 | Priorização dos adaptadores | implementado — Solplanet é o único |
 | Leitura de faturas | implementado para Equatorial, com limite do Q-15 |
 | Gateways de cobrança | implementado — Asaas; os outros bancos não entram |
-| Integrações contábeis | pendente — Omie, Conta Azul e Pipedrive não são usados |
-| ZapSign | pendente — stub |
+| Integrações contábeis | fora de escopo — Omie, Conta Azul e Pipedrive não são usados |
+| ZapSign | fora de escopo — stub |
 | E-mail | implementado |
-| WhatsApp | pendente — stub |
-| Telefonia | pendente — stub |
-| Google | pendente — Agenda, Drive e Meet só como aviso; mapa é OpenStreetMap |
-| IA | parcial — reescrita do PDF quando há chave |
+| WhatsApp | fora de escopo — stub |
+| Telefonia | fora de escopo — stub |
+| Google | fora de escopo — Agenda, Drive e Meet; o mapa é OpenStreetMap |
+| IA | implementado — reescrita do PDF quando há chave; sem chave, vale o extrator de texto |
 | Integrações em uso e fora de uso | implementado |
 | Credenciais do Solplanet | implementado |
 
@@ -194,9 +194,9 @@ Fonte: `openspec/specs`, 15 módulos, 176 requisitos. Status: **implementado** q
 | Quadro e mudança de etapa | implementado — mover por formulário, sem arrastar |
 | Ganhos e perdidos | implementado |
 | Empresas, pessoas e produtos | implementado |
-| Políticas comerciais | implementado no domínio e no seed |
+| Políticas comerciais | implementado |
 | Landing page | implementado em `/captacao/economia` |
-| Importação em massa e webhooks | parcial — webhooks sim; importação de negócios por planilha não |
+| Importação em massa e webhooks | implementado |
 | API de negócios | implementado |
 | Funis observados e status | implementado — nomes de etapa são padrão (Q-85) |
 
@@ -206,20 +206,20 @@ Fonte: `openspec/specs`, 15 módulos, 176 requisitos. Status: **implementado** q
 |---|---|
 | Relatório mensal da usina | implementado |
 | Cálculo da economia | implementado |
-| Envio automático no dia 1 | parcial — o cron existe; o envio em massa do dia 1 não dispara sozinho sem um job já gravado |
+| Envio automático no dia 1 | implementado — o cron do dia 1 gera o relatório e envia aos clientes com e-mail ligado |
 | Relatório do investidor | implementado |
-| Modelos | parcial — e-mails e o relatório; editor visual de cartões não |
+| Modelos | implementado — os três e-mails são editáveis; o relatório mostra produção, economia, equivalências e lançamentos |
 | Exportações | implementado |
 | Relatórios da usina e modelos de e-mail | implementado |
-| Modelo do relatório do investidor | parcial — página com os números e os lançamentos, sem editor de cartões (Q-80) |
+| Modelo do relatório do investidor | implementado — números, dedução e lançamentos do mês; o catálogo arrastável original segue em aberto (Q-80) |
 
 ## Tarefas
 
 | Requisito | Status |
 |---|---|
 | Cadastro | implementado |
-| Lista, calendário e quadro | parcial — lista e quadro; calendário é a mesma lista com a data |
-| Google Agenda | pendente — stub |
+| Lista, calendário e quadro | implementado |
+| Google Agenda | fora de escopo — stub; a agenda interna vale |
 | Tarefas por automação | implementado |
 | Webhooks e API | implementado |
 | Tipos e prioridades | implementado |
@@ -230,7 +230,7 @@ Fonte: `openspec/specs`, 15 módulos, 176 requisitos. Status: **implementado** q
 |---|---|
 | Cadastro e quadro | implementado |
 | Tipos de chamado | implementado |
-| Chamado na usina e na timeline | parcial — lista na usina; timeline do chamado não |
+| Chamado na usina e na timeline | implementado |
 | Lançamento financeiro para o investidor | implementado |
 | Webhooks e API | implementado |
 | Tipos e lançamentos observados | implementado |

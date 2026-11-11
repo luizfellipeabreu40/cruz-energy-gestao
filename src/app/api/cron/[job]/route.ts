@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { organizations } from "@/db/schema";
 import { markOverdue, purgeTrash, resumeDueAutomations, syncPlantGeneration } from "@/server/ops";
+import { sendDueMonthlyReports } from "@/server/record";
 
 export async function GET(request: Request, context: { params: Promise<{ job: string }> }) {
   const secret = process.env.CRON_SECRET;
@@ -18,8 +19,11 @@ export async function GET(request: Request, context: { params: Promise<{ job: st
     await resumeDueAutomations();
   } else if (job === "purge-trash") {
     await purgeTrash();
-  } else if (job === "process-bills" || job === "monthly-reports") {
-    return NextResponse.json({ ok: true, note: "Fila pronta. Relatórios mensais são gerados pela tela ou por este cron quando houver o mês fechado." });
+  } else if (job === "process-bills") {
+    return NextResponse.json({ ok: true, note: "Faturas entram por upload, formulário ou e-mail. O reprocessamento em massa fica na lista." });
+  } else if (job === "monthly-reports") {
+    const result = await sendDueMonthlyReports();
+    return NextResponse.json({ ok: true, ...result });
   } else {
     return NextResponse.json({ error: "job desconhecido" }, { status: 404 });
   }

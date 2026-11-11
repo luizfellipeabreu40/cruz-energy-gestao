@@ -2,14 +2,19 @@ import Link from "next/link";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { Badge, Card, PageHeader, Stat } from "@/components/ui";
 import { db } from "@/db";
-import { charges, energyBills, notifications, plantAlerts, plants } from "@/db/schema";
+import { charges, energyBills, notifications, organizations, plantAlerts, plants } from "@/db/schema";
 import { PLANT_STATUS_LABEL } from "@/domain/labels";
 import { brl, kwhLabel } from "@/lib/format";
 import { readSession } from "@/lib/session";
+import { settingsOf } from "@/server/map";
+import { saveDashboardCards } from "@/server/record";
 
 export default async function PainelPage() {
   const session = await readSession();
   const orgId = session!.organizationId;
+  const [org] = await db().select().from(organizations).where(eq(organizations.id, orgId));
+  const cards = settingsOf(org?.settings).dashboardCards ?? {};
+  const show = (key: string) => cards[key] !== false;
   const plantRows = await db().select().from(plants).where(and(eq(plants.organizationId, orgId), isNull(plants.deletedAt)));
   const visible = session!.role === "cliente" ? [] : plantRows;
   const chargeRows = await db().select().from(charges).where(and(eq(charges.organizationId, orgId), isNull(charges.deletedAt)));
@@ -25,14 +30,20 @@ export default async function PainelPage() {
   return (
     <div>
       <PageHeader eyebrow="Cruz Energy" title={session!.role === "cliente" ? "Sua energia" : "Painel da operação"} description="Usinas em Goiás, faturas da Equatorial e cobranças do mês. Os dados desta base são de demonstração." />
+      <form action={saveDashboardCards} className="mb-4 flex flex-wrap gap-3 text-sm">
+        {[["power", "Potência"], ["production", "Produção"], ["charges", "Cobranças"], ["bills", "Faturas"], ["status", "Status"], ["alerts", "Alertas"]].map(([key, label]) => (
+          <label key={key} className="flex items-center gap-1"><input name={key} type="checkbox" defaultChecked={show(key)} /> {label}</label>
+        ))}
+        <button className="font-semibold text-leaf" type="submit">Atualizar cartões</button>
+      </form>
       <div className="grid gap-4 md:grid-cols-4">
-        <Stat label="Potência" value={`${power.toLocaleString("pt-BR")} kWp`} hint={`${visible.length} usinas`} />
-        <Stat label="Produção em 30 dias" value={kwhLabel(production)} />
-        <Stat label="Cobranças em aberto" value={brl(open.reduce((acc, charge) => acc + Number(charge.amount), 0))} hint={`${open.length} títulos`} />
-        <Stat label="Faturas na base" value={String(bills)} hint="Equatorial Goiás" />
+        {show("power") ? <Stat label="Potência" value={`${power.toLocaleString("pt-BR")} kWp`} hint={`${visible.length} usinas`} /> : null}
+        {show("production") ? <Stat label="Produção em 30 dias" value={kwhLabel(production)} /> : null}
+        {show("charges") ? <Stat label="Cobranças em aberto" value={brl(open.reduce((acc, charge) => acc + Number(charge.amount), 0))} hint={`${open.length} títulos`} /> : null}
+        {show("bills") ? <Stat label="Faturas na base" value={String(bills)} hint="Equatorial Goiás" /> : null}
       </div>
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-        <Card>
+        {show("status") ? <Card>
           <h2 className="text-lg font-semibold text-pine">Status das usinas</h2>
           <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
             {Object.entries(PLANT_STATUS_LABEL).map(([key, label]) => (
@@ -58,9 +69,9 @@ export default async function PainelPage() {
               </tbody>
             </table>
           </div>
-        </Card>
+        </Card> : null}
         <div className="space-y-4">
-          <Card>
+          {show("alerts") ? <Card>
             <h2 className="text-lg font-semibold text-pine">Alertas e avisos</h2>
             <ul className="mt-3 space-y-3 text-sm">
               {notes.map((note) => (
@@ -72,7 +83,7 @@ export default async function PainelPage() {
               {alerts[0] ? <li className="text-muted">Performance: {alerts[0].message}</li> : null}
               {!notes.length ? <li className="text-muted">Nenhum aviso novo.</li> : null}
             </ul>
-          </Card>
+          </Card> : null}
           <Card>
             <h2 className="text-lg font-semibold text-pine">Primeiros passos</h2>
             <ol className="mt-3 space-y-2 text-sm text-muted">

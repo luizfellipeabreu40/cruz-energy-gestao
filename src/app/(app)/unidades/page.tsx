@@ -6,6 +6,7 @@ import { consumerUnits, customers, plants } from "@/db/schema";
 import { UC_BILLING_LABEL, connectionLabel, modalityLabel } from "@/domain/labels";
 import { utilityLabel } from "@/domain/providers";
 import { readSession } from "@/lib/session";
+import { updateUcsFromSheet } from "@/server/record";
 
 export default async function UnidadesPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { status } = await searchParams;
@@ -17,6 +18,11 @@ export default async function UnidadesPage({ searchParams }: { searchParams: Pro
   return (
     <div>
       <PageHeader title="Unidades consumidoras" description="Rateio, desconto, carência e status de faturamento." actions={<><ButtonLink href="/unidades/nova">Nova UC</ButtonLink><ButtonLink href="/unidades/distribuicao" variant="outline">Distribuição</ButtonLink><ButtonLink href="/unidades/mapa" variant="outline">Mapa</ButtonLink></>} />
+      <form action={updateUcsFromSheet} className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+        <span>Atualizar em massa (.xlsx: número, desconto, compensação, nome)</span>
+        <input name="file" type="file" accept=".xlsx" required />
+        <button className="rounded-full border border-line px-3 py-1" type="submit">Atualizar</button>
+      </form>
       <div className="mb-3 flex flex-wrap gap-2 text-sm">
         {Object.entries(UC_BILLING_LABEL).map(([key, label]) => <Link key={key} className="rounded-full bg-paper px-3 py-1" href={`/unidades?status=${key}`}>{label}</Link>)}
       </div>

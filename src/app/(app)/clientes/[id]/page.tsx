@@ -1,16 +1,19 @@
 import Link from "next/link";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { Card, PageHeader } from "@/components/ui";
 import { db } from "@/db";
 import { charges, consumerUnits, customers, energyBills, mailboxes } from "@/db/schema";
 import { brl, monthBr } from "@/lib/format";
+import { mergeCustomersAction, undoCustomerMerge } from "@/server/record";
 
-export default async function ClientePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ aba?: string }> }) {
+export default async function ClientePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ aba?: string; erro?: string }> }) {
   const { id } = await params;
-  const { aba = "visao" } = await searchParams;
+  const { aba = "visao", erro: paramsErro } = await searchParams;
   const [customer] = await db().select().from(customers).where(eq(customers.id, id));
   if (!customer) notFound();
+  const others = (await db().select().from(customers).where(and(eq(customers.organizationId, customer.organizationId), isNull(customers.deletedAt)))).filter((person) => person.id !== customer.id);
+  const mergedHere = await db().select().from(customers).where(eq(customers.mergedIntoId, customer.id));
   const ucs = await db().select().from(consumerUnits).where(eq(consumerUnits.customerId, id));
   const bills = await db().select().from(energyBills);
   const ownBills = bills.filter((bill) => ucs.some((uc) => uc.id === bill.consumerUnitId));
@@ -19,6 +22,22 @@ export default async function ClientePage({ params, searchParams }: { params: Pr
   return (
     <div>
       <PageHeader title={customer.name} description={`${customer.email || "sem e-mail"} · ${customer.phone || "sem telefone"} · ${customer.city || ""}`} />
+      {paramsErro ? <p className="mb-3 text-sm text-clay">{paramsErro}</p> : null}
+      <form action={mergeCustomersAction} className="mb-4 flex flex-wrap items-end gap-2 rounded-3xl border border-line bg-paper p-4">
+        <input type="hidden" name="sourceId" value={customer.id} />
+        <label className="text-sm">Mesclar este cliente em
+          <select name="targetId" className="mt-1 block rounded-xl border border-line px-3 py-2">
+            {others.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
+          </select>
+        </label>
+        <button data-testid="merge-customer" className="rounded-full bg-pine px-4 py-2 text-sm font-semibold text-white" type="submit">Mesclar</button>
+      </form>
+      {mergedHere.map((person) => (
+        <form key={person.id} action={undoCustomerMerge} className="mb-2 text-sm">
+          <input type="hidden" name="sourceId" value={person.id} />
+          {person.name} foi mesclado aqui. <button className="font-semibold text-leaf">Desfazer</button>
+        </form>
+      ))}
       <div className="mb-4 flex gap-2 text-sm">
         {["visao", "ucs", "faturas", "cobrancas"].map((tab) => <Link key={tab} className={`rounded-full px-3 py-1 ${aba === tab ? "bg-pine text-white" : "bg-paper"}`} href={`/clientes/${id}?aba=${tab}`}>{tab}</Link>)}
       </div>

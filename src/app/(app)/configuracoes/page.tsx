@@ -6,10 +6,12 @@ import { PERMISSION_TOGGLES } from "@/domain/labels";
 import { deferredIntegrations } from "@/integrations/mail";
 import { readSession } from "@/lib/session";
 import { createApiKey, createWebhook, inviteUser, restoreEntity, saveCompany, saveSettings } from "@/server/actions";
+import { enableTwoFactor, saveEmailTemplate, saveFormula } from "@/server/record";
+import { customFieldDefinitions } from "@/db/schema";
 import { settingsOf } from "@/server/map";
 
-export default async function ConfigPage({ searchParams }: { searchParams: Promise<{ chave?: string }> }) {
-  const { chave } = await searchParams;
+export default async function ConfigPage({ searchParams }: { searchParams: Promise<{ chave?: string; otp?: string }> }) {
+  const { chave, otp } = await searchParams;
   const session = await readSession();
   const [org] = await db().select().from(organizations).where(eq(organizations.id, session!.organizationId));
   const settings = settingsOf(org?.settings);
@@ -24,9 +26,17 @@ export default async function ConfigPage({ searchParams }: { searchParams: Promi
   const deletedPlants = await db().select().from(plants).where(and(eq(plants.organizationId, session!.organizationId), isNotNull(plants.deletedAt)));
   const deletedCustomers = await db().select().from(customers).where(and(eq(customers.organizationId, session!.organizationId), isNotNull(customers.deletedAt)));
   const deletedUcs = await db().select().from(consumerUnits).where(and(eq(consumerUnits.organizationId, session!.organizationId), isNotNull(consumerUnits.deletedAt)));
+  const fields = await db().select().from(customFieldDefinitions).where(eq(customFieldDefinitions.organizationId, session!.organizationId));
   return (
     <div className="space-y-8">
       <PageHeader title="Configurações" description="Conta única da Cruz Energy. Plano Avançado de demonstração, sem cobrança de assinatura." />
+      <Card id="perfil">
+        <h2 className="font-semibold">Perfil e autenticador</h2>
+        <p className="mt-2 text-sm">{session!.name} · {session!.email}</p>
+        {chave ? null : null}
+        <form action={enableTwoFactor} className="mt-3"><button className="rounded-full border border-line px-4 py-2 text-sm">Ativar código de 6 dígitos</button></form>
+        {otp ? <p className="mt-3 break-all text-xs">Cadastre este endereço no aplicativo autenticador: {otp}</p> : null}
+      </Card>
       <Card id="conta">
         <h2 className="font-semibold">Conta</h2>
         <form action={saveCompany} className="mt-3 grid gap-3 md:grid-cols-2">
@@ -72,7 +82,35 @@ export default async function ConfigPage({ searchParams }: { searchParams: Promi
       </Card>
       <Card id="email">
         <h2 className="font-semibold">Modelos de e-mail</h2>
-        {templates.map((template) => <details key={template.id} className="mt-2"><summary className="cursor-pointer font-medium">{template.name}</summary><p className="text-sm text-muted">{template.subject}</p><pre className="whitespace-pre-wrap text-sm">{template.body}</pre></details>)}
+        {templates.map((template) => (
+          <form key={template.id} action={saveEmailTemplate} className="mt-3 grid gap-2">
+            <input type="hidden" name="id" value={template.id} />
+            <p className="font-medium">{template.name}</p>
+            <Input name="subject" defaultValue={template.subject ?? ""} />
+            <textarea name="body" defaultValue={template.body} rows={4} className="rounded-xl border border-line px-3 py-2 text-sm" />
+            <button className="justify-self-start text-sm font-semibold text-leaf" type="submit">Salvar modelo</button>
+          </form>
+        ))}
+      </Card>
+      <Card id="propriedades">
+        <h2 className="font-semibold">Propriedades</h2>
+        <ul className="mt-2 text-sm">{fields.map((field) => <li key={field.id}>{field.entity} · {field.name} · {field.type}{field.formula ? ` · ${field.formula}` : ""}</li>)}</ul>
+        <form action={saveFormula} className="mt-3 grid gap-2 md:grid-cols-2">
+          <Input name="name" placeholder="Nome do campo" required />
+          <Input name="key" placeholder="chave" required />
+          <Select name="entity"><option value="customer">Cliente</option><option value="consumer_unit">UC</option><option value="plant">Usina</option></Select>
+          <Select name="type"><option value="text">Texto</option><option value="number">Número</option><option value="date">Data</option><option value="list">Lista</option><option value="boolean">Sim/não</option><option value="formula">Fórmula</option><option value="counter">Contador</option><option value="status">Status</option><option value="money">Moeda</option></Select>
+          <Input name="formula" placeholder="Fórmula, se houver. Vazio até confirmar (Q-10)" />
+          <Input name="options" placeholder="Opções da lista, separadas por vírgula" />
+          <button className="rounded-full bg-leaf px-4 py-2 text-sm font-semibold text-white" type="submit">Criar campo</button>
+        </form>
+        {fields.filter((field) => field.type === "formula").map((field) => (
+          <form key={field.id} action={saveFormula} className="mt-2 flex gap-2">
+            <input type="hidden" name="id" value={field.id} />
+            <Input name="formula" defaultValue={field.formula ?? ""} placeholder={`Fórmula de ${field.name}`} />
+            <button className="text-sm font-semibold text-leaf" type="submit">Gravar fórmula</button>
+          </form>
+        ))}
       </Card>
       <Card id="integracoes">
         <h2 className="font-semibold">Integrações</h2>

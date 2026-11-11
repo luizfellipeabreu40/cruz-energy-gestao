@@ -1,6 +1,7 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { TOTP } from "otpauth";
 import { and, eq, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -57,6 +58,11 @@ export async function login(formData: FormData) {
   const password = String(formData.get("password") || "");
   const [user] = await db().select().from(users).where(eq(users.email, email));
   if (!user || !user.active || !bcrypt.compareSync(password, user.passwordHash)) redirect("/login?erro=E-mail+ou+senha+inválidos");
+  if (user.twoFactorEnabled) {
+    const code = String(formData.get("code") || "");
+    const valid = user.twoFactorSecret ? TOTP.validate({ token: code, secret: user.twoFactorSecret }) : null;
+    if (valid == null) redirect("/login?erro=Informe+o+código+do+autenticador&etapa=2fa");
+  }
   await signSession({ id: user.id, organizationId: user.organizationId, name: user.name, email: user.email, role: user.role as "owner", customerId: user.customerId });
   redirect("/painel");
 }
@@ -356,20 +362,26 @@ export async function createTicket(formData: FormData) {
     showInInvestorReport: formData.get("investor") === "on",
   }).returning();
   await dispatchWebhooks(session.organizationId, "ticket.created", { id: ticket.id, title: ticket.title }, { id: session.id, name: session.name });
+  const { addTimeline } = await import("@/server/ops");
+  await addTimeline(session.organizationId, "ticket", ticket.id, "Chamado aberto", ticket.description || "", session.id);
   revalidatePath("/chamados");
   redirect(`/chamados/${ticket.id}`);
 }
 
 export async function addFinancialEntry(formData: FormData) {
+  const ticketId = String(formData.get("ticketId"));
   await db().insert(financialEntries).values({
-    ticketId: String(formData.get("ticketId")),
+    ticketId,
     kind: String(formData.get("kind")),
     value: String(formData.get("value")),
     recurrence: "fixo",
     competenceMonth: `${String(formData.get("month") || "2026-10")}-01`,
     description: String(formData.get("description") || ""),
   });
-  revalidatePath(`/chamados/${formData.get("ticketId")}`);
+  const { addTimeline } = await import("@/server/ops");
+  const session = await actor();
+  await addTimeline(session.organizationId, "ticket", ticketId, "Lançamento financeiro", `${formData.get("kind")} ${formData.get("value")}`, session.id);
+  revalidatePath(`/chamados/${ticketId}`);
 }
 
 export async function saveAutomation(formData: FormData) {

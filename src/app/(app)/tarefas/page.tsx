@@ -23,7 +23,23 @@ export default async function TarefasPage({ searchParams }: { searchParams: Prom
         <select name="priority" className="rounded-xl border border-line px-3 py-2">{TASK_PRIORITIES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select>
         <button className="rounded-full bg-leaf px-4 py-2 text-sm font-semibold text-white">Criar</button>
       </form>
-      {visao !== "quadro" ? rows.map((task) => (
+      {visao === "calendario" ? (
+        <div className="grid grid-cols-7 gap-2">
+          {Array.from({ length: 31 }, (_, index) => index + 1).map((day) => {
+            const monthKey = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date()).slice(0, 7);
+            return (
+              <Card key={day}>
+                <p className="text-xs text-muted">{day}</p>
+                {rows.filter((task) => {
+                  if (!task.dueDate) return false;
+                  const iso = new Date(task.dueDate).toISOString();
+                  return iso.slice(0, 7) === monthKey && Number(iso.slice(8, 10)) === day;
+                }).map((task) => <p key={task.id} className="text-xs">{task.title}</p>)}
+              </Card>
+            );
+          })}
+        </div>
+      ) : visao !== "quadro" ? rows.map((task) => (
         <Card key={task.id} className="mb-2">
           <div className="flex items-center justify-between">
             <div><p className={`font-semibold ${task.done ? "line-through" : ""}`}>{task.title}</p><p className="text-sm text-muted">{task.type} · {task.priority} · {dateBr(task.dueDate)}</p></div>

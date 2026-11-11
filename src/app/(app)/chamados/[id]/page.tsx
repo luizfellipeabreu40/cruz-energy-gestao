@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { Card, PageHeader } from "@/components/ui";
 import { db } from "@/db";
-import { financialEntries, tickets } from "@/db/schema";
+import { financialEntries, tickets, timelineEvents } from "@/db/schema";
 import { brl } from "@/lib/format";
 import { addFinancialEntry } from "@/server/actions";
 
@@ -11,10 +11,14 @@ export default async function ChamadoPage({ params }: { params: Promise<{ id: st
   const [ticket] = await db().select().from(tickets).where(eq(tickets.id, id));
   if (!ticket) notFound();
   const entries = await db().select().from(financialEntries).where(eq(financialEntries.ticketId, id));
+  const events = await db().select().from(timelineEvents).where(eq(timelineEvents.entityId, id));
   return (
     <div>
       <PageHeader title={ticket.title} description={`${ticket.type} · ${ticket.status} · prioridade ${ticket.priority}`} />
       <Card><p>{ticket.description}</p><p className="mt-2 text-sm text-muted">No relatório do investidor: {ticket.showInInvestorReport ? "sim" : "não"}</p></Card>
+      <h2 className="mb-2 mt-6 font-semibold">Linha do tempo</h2>
+      {events.map((event) => <p key={event.id} className="text-sm">{event.title}{event.body ? ` · ${event.body}` : ""}</p>)}
+      {!events.length ? <p className="text-sm text-muted">O chamado novo e cada lançamento aparecem aqui.</p> : null}
       <h2 className="mb-2 mt-6 font-semibold">Lançamentos</h2>
       {entries.map((entry) => <p key={entry.id}>{entry.kind} · {brl(entry.value)} · {entry.description}</p>)}
       <form action={addFinancialEntry} className="mt-4 grid gap-2 md:grid-cols-2">
