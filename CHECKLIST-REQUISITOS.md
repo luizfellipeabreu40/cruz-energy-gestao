@@ -1,6 +1,6 @@
 # Checklist de requisitos
 
-Fonte: `openspec/specs`, 15 módulos, 176 requisitos. Contagem atual: **166 implementados**, **1 parcial**, **9 fora de escopo**. **Implementado** quando o comportamento existe no sistema. **Parcial** quando ainda falta material (o PDF real da Equatorial). **Fora de escopo** quando a Cruz não usa a integração.
+Fonte: `openspec/specs`, 15 módulos, 176 requisitos. Contagem atual: **167 implementados**, **0 parciais**, **9 fora de escopo**. **Implementado** quando o comportamento existe no sistema. **Fora de escopo** quando a Cruz não usa a integração.
 
 ## Faturas de concessionária
 
@@ -10,7 +10,7 @@ Fonte: `openspec/specs`, 15 módulos, 176 requisitos. Contagem atual: **166 impl
 | Baixa automática por e-mail | implementado — endereço dinâmico e webhook; o uso fica ligado em Configurações (Q-14) |
 | Baixa automática de XML da CEMIG | fora de escopo — a Cruz usa Equatorial Goiás |
 | Status da fatura 0 a 6 | implementado |
-| Campos extraídos do InvoiceDto | parcial — postos, tributos, bandeira, datas e edição posterior; o PDF real da Equatorial ainda não foi fornecido (Q-15) |
+| Campos extraídos do InvoiceDto | implementado — NF3e grupo B da Equatorial GO: UC, referência, vencimento, total, consumo (não compensado + SCEE), compensada na linha INJEÇÃO SCEE, tarifas, GD II (PARC INJET), iluminação, multas, juros, tributos, saldo, rateio, código de barras e PIX. Não vêm na fatura: HP, HR, HI, demanda, bandeira em linha própria, custo de disponibilidade e injeção própria distinta. O histórico de 13 meses e os registradores do medidor saem embaralhados do texto do PDF |
 | Auditoria de saldo e consumo | implementado — tolerância 0,01 kWh |
 | Reprocessamento e ações em massa | implementado — reprocessar, relacionar à usina e excluir na lista |
 | Vínculo fatura–usina, inclusive em mais de uma usina | implementado |
@@ -173,7 +173,7 @@ Fonte: `openspec/specs`, 15 módulos, 176 requisitos. Contagem atual: **166 impl
 |---|---|
 | Adaptadores de portais | implementado — Solplanet; os outros 75 ficam fora do escopo da Cruz |
 | Priorização dos adaptadores | implementado — Solplanet é o único |
-| Leitura de faturas | implementado para Equatorial, com limite do Q-15 |
+| Leitura de faturas | implementado — PDF da NF3e da Equatorial GO (grupo B), XML rotulado e lançamento manual |
 | Gateways de cobrança | implementado — Asaas; os outros bancos não entram |
 | Integrações contábeis | fora de escopo — Omie, Conta Azul e Pipedrive não são usados |
 | ZapSign | fora de escopo — stub |

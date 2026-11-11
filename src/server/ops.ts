@@ -628,7 +628,10 @@ export async function ingestBill(input: {
   userId?: string | null;
   source: "pdf" | "xml" | "email" | "manual";
   text?: string;
-  manual?: Partial<ReturnType<typeof parseEquatorialText>> & { blocks?: Record<string, Record<string, number>>; fineItems?: Record<string, unknown>[] };
+  manual?: Omit<Partial<ReturnType<typeof parseEquatorialText>>, "fineItems"> & {
+    blocks?: Record<string, Record<string, number>>;
+    fineItems?: Array<{ description?: string; amount?: number; value?: number }>;
+  };
   fileId?: string | null;
   autoCreate?: boolean;
 }) {
@@ -646,6 +649,16 @@ export async function ingestBill(input: {
         hfp: input.manual.hfp ?? { consumptionKwh: null, compensatedKwh: null, uncompensatedKwh: null, injectionKwh: null, fullTariff: null, creditBalanceKwh: null },
         confidence: 1,
         notes: [] as string[],
+        fineItems: input.manual.fineItems?.flatMap((item) => item.description && item.amount != null ? [{ description: item.description, amount: item.amount }] : []),
+        interest: null,
+        taxes: {},
+        gdParcelValue: null,
+        previousReadingDate: null,
+        currentReadingDate: null,
+        nextReadingDate: null,
+        issueDate: null,
+        barCode: null,
+        fines: input.manual.blocks?.hfp?.fines ?? null,
       }
     : input.source === "xml"
       ? parseBillXml(input.text || "")
@@ -718,6 +731,9 @@ export async function ingestBill(input: {
       injectionKwh: hfp.injectionKwh ?? 0,
       creditBalanceKwh: hfp.creditBalanceKwh ?? 0,
       fullTariff: hfp.fullTariff ?? 0,
+      ...("compensationTariff" in hfp && hfp.compensationTariff != null ? { compensationTariff: hfp.compensationTariff } : {}),
+      ...("sceeTariff" in hfp && hfp.sceeTariff != null ? { sceeTariff: hfp.sceeTariff } : {}),
+      ...("injectionTariff" in hfp && hfp.injectionTariff != null ? { injectionTariff: hfp.injectionTariff } : {}),
     },
   };
   let status = 1;
@@ -774,12 +790,21 @@ export async function ingestBill(input: {
     publicLighting: String(parsed.publicLighting ?? 0),
     otherValues: String(input.manual?.blocks?.hfp?.otherValues ?? 0),
     otherValuesSpe: String(input.manual?.blocks?.hfp?.otherValuesSpe ?? 0),
-    fines: String(input.manual?.blocks?.hfp?.fines ?? 0),
-    gdDiscountValue: String(input.manual?.blocks?.hfp?.gdDiscountValue ?? 0),
+    fines: String(input.manual?.blocks?.hfp?.fines ?? parsed.fines ?? 0),
+    gdDiscountValue: String(input.manual?.blocks?.hfp?.gdDiscountValue ?? parsed.gdParcelValue ?? 0),
     compensatedValue: String(input.manual?.blocks?.hfp?.compensatedValue ?? 0),
     simultaneousKwh: String(input.manual?.blocks?.hfp?.simultaneousKwh ?? 0),
     tariffBlocks,
-    fineItems: input.manual?.fineItems ?? [],
+    fineItems: (input.manual?.fineItems ?? [
+      ...(parsed.fineItems ?? []),
+      ...(parsed.interest ? [{ description: "Juros", amount: parsed.interest }] : []),
+    ]) as Record<string, unknown>[],
+    taxes: Object.fromEntries(Object.entries(parsed.taxes ?? {}).filter((entry): entry is [string, number] => typeof entry[1] === "number")),
+    barCode: parsed.barCode ?? null,
+    previousReadingDate: parsed.previousReadingDate ?? null,
+    currentReadingDate: parsed.currentReadingDate ?? null,
+    nextReadingDate: parsed.nextReadingDate ?? null,
+    billingDate: parsed.issueDate ?? null,
     flagItems: input.manual?.blocks?.hfp?.hasFlag ? [{ amount: 1 }] : [],
     source: input.source,
     fileId: input.fileId,

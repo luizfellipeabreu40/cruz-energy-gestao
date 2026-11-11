@@ -15,7 +15,7 @@ Perguntas de `a-confirmar.md` que continuam sem resposta da operação. Cada uma
 | Q-11 | Média de consumo usa a janela de 12 meses | `avgConsumptionMonths` |
 | Q-13 | O posto HI é gravado e rotulado como “HI”, sem interpretação extra | Fatura |
 | Q-14 | A captura por e-mail dinâmico está disponível e ligada na conta. A demonstração só cria a caixa da Maria Alfa | `autoCaptureEnabled` e `mailboxes` |
-| Q-15 | Sem PDF real da Equatorial, o extrator reconhece um texto rotulado. PDF fora do modelo fica em Erro. Com `AI_GATEWAY_API_KEY`, o texto é reescrito antes da segunda leitura | Upload de fatura |
+| Q-15 | Três NF3e reais da Equatorial GO (ref. 2026-11, mono, bi e trifásica) fecharam o extrator. Os testes usam textos sintéticos no mesmo formato, sem dados pessoais. Grupo B preenche só HFP. INJEÇÃO SCEE é a energia compensada recebida, não a injeção da própria UC. Quando o texto cola o ICMS como `NN,NN,NN`, entra a alíquota e o valor fica em branco. PDF fora do modelo fica em Erro. Com `AI_GATEWAY_API_KEY`, o texto é reescrito antes da segunda leitura | Upload de fatura |
 | Q-16 | Auditoria tolera 0,01 kWh | `auditToleranceKwh` |
 | Q-17 | Economia simultânea = (geração − injeção) × tarifa cheia. Compensada = kWh × tarifa de compensação, por UC | Relatório mensal |
 | Q-18 | Rateio acima de 100% avisa e deixa gravar | `rateioMode`: `warn` ou `block` |
@@ -72,4 +72,4 @@ Perguntas de `a-confirmar.md` que continuam sem resposta da operação. Cada uma
 | Q-86 | Tarifa HP vazia reutiliza a tarifa HFP | Cálculo |
 | Q-87 | Catálogo com as 126 concessionárias da API. A diferença até ~139 não foi inventada; dá para informar outro slug | Formulário da UC |
 
-Q-15, Q-29, Q-22, Q-14, Q-35 e Q-60 eram as que mais bloqueavam. Q-60 está fechada pelo pedido: o sistema é só da Cruz. As outras seguem com o padrão desta tabela.
+Q-29, Q-22, Q-14, Q-35 e Q-60 eram as que mais bloqueavam. Q-15 e Q-60 estão fechadas: a leitura da NF3e da Equatorial GO entrou, e o sistema é só da Cruz. As outras seguem com o padrão desta tabela.

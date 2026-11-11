@@ -70,7 +70,7 @@ Cron (também em `vercel.json`): sincronização Solplanet, fila de automações
 - Uma empresa só (Cruz Energy), papéis Proprietário, Administrador, Membro e Cliente, e nove interruptores de permissão.
 - Clientes em lista e quadro, mesclagem com desfazer, filtros salvos, segmentos, UCs com rateio e atualização em massa.
 - Usinas com formulário completo (nome, tags, imagem, 12 estimativas, kWp, capex, preço, moeda e endereço), importação pelo portal, mesclagem com desfazer, status, PR e mapa.
-- Faturas da Equatorial por PDF, XML, formulário ou e-mail, com edição posterior, ações em massa e auditoria de saldo.
+- Faturas da Equatorial por PDF (NF3e grupo B), XML, formulário ou e-mail, com edição posterior, ações em massa e auditoria de saldo.
 - Grupos de cobrança, investidor e comissão editáveis campo a campo, inclusive os cinco grupos da Cruz, o Liel a R$ 0,4698/kWh e a comissão de 5%.
 - Demonstrativo sem boleto e cobrança com boleto/PIX. Baixa manual calcula comissão.
 - Relatório mensal (envio no dia 1 pelo cron) e relatório do investidor, inclusive lançamentos de chamado.
