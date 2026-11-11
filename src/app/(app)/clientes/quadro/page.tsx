@@ -13,10 +13,10 @@ export default async function QuadroClientesPage() {
   const ucs = await db().select().from(consumerUnits).where(eq(consumerUnits.organizationId, session!.organizationId));
   return (
     <div>
-      <PageHeader title="Quadro de clientes" description="A coluna segue o faturamento das UCs e pode ser movida à mão." actions={<Link className="text-sm font-semibold text-leaf" href="/clientes">Ver lista</Link>} />
+      <PageHeader title="Your customers" description="Paid, awaiting payment and overdue are recalculated by billing and may overwrite a status you moved." actions={<Link className="inline-flex h-8 items-center rounded-md border border-border px-2 text-xs" href="/clientes">List</Link>} />
       <div data-testid="customer-board" className="grid gap-3 md:grid-cols-5">
         {CUSTOMER_COLUMNS.map((column, index) => (
-          <Card key={column} className={["border-slate-200", "border-amber-200", "border-sky-200", "border-red-200", "border-emerald-200"][index]}>
+          <Card key={column} className={["border-slate-200", "border-slate-300", "border-amber-300", "border-red-300", "border-emerald-300"][index]}>
             <h2 className="text-xs font-bold">{column} <span className="text-muted">{people.filter((person) => customerColumn(person.customFields, ucs.filter((uc) => uc.customerId === person.id).map((uc) => uc.billingStatus)) === column).length}</span></h2>
             {people.filter((person) => customerColumn(person.customFields, ucs.filter((uc) => uc.customerId === person.id).map((uc) => uc.billingStatus)) === column).map((person) => (
               <div key={person.id} className="mt-2 rounded-md border border-border bg-card p-2 text-xs">

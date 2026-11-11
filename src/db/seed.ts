@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { sql } from "drizzle-orm";
 import { calculateChargeGroup } from "@/domain/billing/calculate";
 import { CRUZ_BILLING_GROUPS, CRUZ_COMMISSION, CRUZ_INVESTOR_GROUPS, LAW_14300_NOTICE_PLACEHOLDER } from "@/domain/cruz-rules";
+import { demoGenerationSeries } from "@/domain/generation";
 import { AUTOMATION_PRESETS, EMAIL_TEMPLATES } from "@/domain/templates";
 import { DEFAULT_CALC_OPTIONS, type BillInput, type UcInput } from "@/domain/billing/types";
 import { db, getSql } from "@/db";
@@ -201,7 +202,7 @@ async function main() {
 
   const estimate = [5200, 5100, 5400, 5000, 4800, 4600, 4900, 5600, 5800, 6000, 5900, 5700];
   await database.insert(plants).values([
-    { id: id(11), organizationId: ORG, name: "Usina Sol Nascente", city: "Goiânia", state: "GO", street: "Estrada do Sol, km 4", zip: "74300-000", latitude: "-16.686900", longitude: "-49.264800", powerKwp: "320.000", capex: "980000.00", energyPrice: "1.173556", plan: "spe", status: "normal", manufacturer: "Solplanet", credentialId: id(10), portal: "Solplanet", portalPlantId: "sp-sol", monthlyEstimate: estimate, publicAccessEnabled: true, publicToken: "sol-nascente-demo", performanceRatioMonth: "92.00", production1d: "184.0", production30d: "5520.0", production12m: "64000", billingRuleGroupId: id(41), investorRuleGroupId: id(52), commissionRuleGroupId: id(53), assigneeUserId: id(4), tags: ["SPE", "Goiânia"] },
+    { id: id(11), organizationId: ORG, name: "Usina Sol Nascente", city: "Goiânia", state: "GO", street: "Estrada do Sol, km 4", zip: "74300-000", latitude: "-16.686900", longitude: "-49.264800", powerKwp: "320.000", capex: "980000.00", energyPrice: "1.173556", plan: "spe", status: "normal", manufacturer: "Solplanet", credentialId: id(10), portal: "Solplanet", portalPlantId: "sp-sol", monthlyEstimate: estimate, publicAccessEnabled: true, publicToken: "sol-nascente-demo", performanceRatioMonth: "92.00", performanceRatioYear: "124.06", production1d: "195.72", production30d: "4391.31", production12m: "45260.02", billingRuleGroupId: id(41), investorRuleGroupId: id(52), commissionRuleGroupId: id(53), assigneeUserId: id(4), tags: ["SPE", "Goiânia"] },
     { id: id(12), organizationId: ORG, name: "Usina Buriti", city: "Anápolis", state: "GO", street: "Rodovia Demonstração, 200", latitude: "-16.328500", longitude: "-48.953400", powerKwp: "180.000", capex: "540000.00", energyPrice: "1.173556", plan: "spe", status: "parcialmente_offline", alert: true, manufacturer: "Solplanet", credentialId: id(10), portal: "Solplanet", portalPlantId: "sp-buriti", monthlyEstimate: estimate.map((value) => Math.round(value * 0.6)), performanceRatioMonth: "36.00", production1d: "60.0", production30d: "1800.0", billingRuleGroupId: id(45), investorRuleGroupId: id(51), commissionRuleGroupId: id(53), assigneeUserId: id(4), tags: ["SPE"] },
     { id: id(13), organizationId: ORG, name: "Usina Serra Dourada", city: "Rio Verde", state: "GO", street: "Zona rural demonstração", latitude: "-17.797600", longitude: "-50.927000", powerKwp: "75.000", energyPrice: "0.950000", plan: "pro", status: "aguardando_integracao", monthlyEstimate: [], assigneeUserId: id(3), tags: ["Sem portal"] },
   ]);
@@ -211,15 +212,13 @@ async function main() {
     { plantId: id(12), name: "Inversor 01", model: "ASW 15K", serial: "SN-DEMO-03", powerKw: "15", status: "online", instantPowerKw: "6.1" },
     { plantId: id(12), name: "Inversor 02", model: "ASW 15K", serial: "SN-DEMO-04", powerKw: "15", status: "offline", instantPowerKw: "0" },
   ]);
-  const start = new Date("2026-10-12T00:00:00Z");
-  const generationRows = [];
-  for (let day = 0; day < 30; day += 1) {
-    const date = new Date(start);
-    date.setUTCDate(start.getUTCDate() + day);
-    const iso = date.toISOString().slice(0, 10);
-    generationRows.push({ plantId: id(11), date: iso, granularity: "daily", energyKwh: "184.0", expectedKwh: "200.0" });
-    generationRows.push({ plantId: id(12), date: iso, granularity: "daily", energyKwh: "60.0", expectedKwh: "100.0" });
-  }
+  const generationRows = [
+    ...demoGenerationSeries().map((point) => ({ plantId: id(11), date: point.date, granularity: "daily", energyKwh: point.energyKwh.toFixed(2), expectedKwh: "160.00" })),
+    ...Array.from({ length: 30 }, (_, day) => {
+      const date = new Date(Date.parse("2026-10-12T00:00:00Z") + day * 86_400_000).toISOString().slice(0, 10);
+      return { plantId: id(12), date, granularity: "daily", energyKwh: "60.0", expectedKwh: "100.0" };
+    }),
+  ];
   await database.insert(plantGenerations).values(generationRows);
   await database.insert(plantAlerts).values({ plantId: id(12), type: "performance_mensal", message: "PR mensal menor que 80%", thresholdPct: "80", direction: "menor" });
 

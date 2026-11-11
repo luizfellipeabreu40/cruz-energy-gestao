@@ -24,6 +24,8 @@ test("entra, vê a usina, abre a cobrança e marca como paga", async ({ page }) 
 
 test("as telas principais abrem", async ({ page }) => {
   await page.goto("/login");
+  await page.getByTestId("login-email").fill("marina.owner@cruzenergy.demo");
+  await page.getByTestId("login-password").fill("cruz-demo");
   await page.getByTestId("login-submit").click();
   await expect(page.getByRole("heading", { name: "Painel da operação" })).toBeVisible();
   for (const path of ["/usinas", "/usinas/mapa", "/unidades", "/unidades/distribuicao", "/clientes", "/clientes/segmentos", "/faturas", "/cobrancas/links", "/regras", "/relatorios", "/negocios", "/tarefas", "/chamados", "/automacoes", "/inbox", "/configuracoes"]) {
@@ -35,6 +37,8 @@ test("as telas principais abrem", async ({ page }) => {
 
 test("tela de geração separa apto e já cobrado", async ({ page }) => {
   await page.goto("/login");
+  await page.getByTestId("login-email").fill("marina.owner@cruzenergy.demo");
+  await page.getByTestId("login-password").fill("cruz-demo");
   await page.getByTestId("login-submit").click();
   await expect(page.getByRole("heading", { name: "Painel da operação" })).toBeVisible();
   await page.goto("/cobrancas/gerar");

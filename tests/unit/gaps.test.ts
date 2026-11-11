@@ -8,6 +8,7 @@ import {
   suggestInboxReply,
   tasksInMonth,
 } from "@/domain/forms";
+import { demoGenerationSeries, periodChange } from "@/domain/generation";
 
 describe("cadastro de usina", () => {
   it("guarda as 12 estimativas e ignora texto inválido", () => {
@@ -25,12 +26,24 @@ describe("cadastro de usina", () => {
   });
 });
 
+describe("variação da geração de demonstração", () => {
+  it("mostra alta em 1 dia, 30 dias e 12 meses", () => {
+    const points = demoGenerationSeries();
+    expect(points).toHaveLength(730);
+    expect(periodChange(points, 1)).toBeCloseTo(39.8, 1);
+    expect(periodChange(points, 30)).toBeCloseTo(33.07, 1);
+    expect(periodChange(points, 365)).toBeCloseTo(24, 1);
+  });
+});
+
 describe("quadro de clientes e mesclagem", () => {
   it("deriva a coluna e respeita a escolha manual", () => {
-    expect(customerColumn({}, ["vencido", "aguardando"])).toBe("Inadimplente");
-    expect(customerColumn({}, ["aguardando"])).toBe("Em cobrança");
-    expect(customerColumn({}, [])).toBe("Novo");
-    expect(customerColumn({ quadro: "Encerrado" }, ["vencido"])).toBe("Encerrado");
+    expect(customerColumn({}, ["vencido", "aguardando"])).toBe("Vencido");
+    expect(customerColumn({}, ["aguardando"])).toBe("Aguardando pagamento");
+    expect(customerColumn({}, ["nao_emitida"])).toBe("Aguardando conexão");
+    expect(customerColumn({}, ["recebido"])).toBe("Pago");
+    expect(customerColumn({}, [])).toBe("Sem status");
+    expect(customerColumn({ quadro: "Pago" }, ["vencido"])).toBe("Pago");
   });
 
   it("recusa mesclar um cadastro com ele mesmo", () => {

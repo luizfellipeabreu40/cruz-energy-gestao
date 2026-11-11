@@ -256,7 +256,7 @@ export async function undoCustomerMerge(formData: FormData) {
 
 export async function moveCustomerColumn(formData: FormData) {
   const id = String(formData.get("id") || "");
-  const column = String(formData.get("column") || "Ativo");
+  const column = String(formData.get("column") || "Sem status");
   const [customer] = await db().select().from(customers).where(eq(customers.id, id));
   if (!customer) return;
   await db().update(customers).set({ customFields: { ...(customer.customFields ?? {}), quadro: column } }).where(eq(customers.id, id));

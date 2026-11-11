@@ -47,16 +47,17 @@ export function tasksInMonth(tasks: { id: string; dueDate: string | null }[], mo
   return buckets;
 }
 
-export const CUSTOMER_COLUMNS = ["Novo", "Ativo", "Em cobrança", "Inadimplente", "Encerrado"] as const;
+export const CUSTOMER_COLUMNS = ["Sem status", "Aguardando conexão", "Aguardando pagamento", "Vencido", "Pago"] as const;
 export type CustomerColumn = (typeof CUSTOMER_COLUMNS)[number];
 
 export function customerColumn(customFields: Record<string, string> | null | undefined, ucStatuses: string[]): CustomerColumn {
   const chosen = customFields?.quadro;
   if (chosen && (CUSTOMER_COLUMNS as readonly string[]).includes(chosen)) return chosen as CustomerColumn;
-  if (ucStatuses.includes("vencido")) return "Inadimplente";
-  if (ucStatuses.includes("aguardando")) return "Em cobrança";
-  if (ucStatuses.length === 0) return "Novo";
-  return "Ativo";
+  if (ucStatuses.includes("vencido")) return "Vencido";
+  if (ucStatuses.includes("aguardando")) return "Aguardando pagamento";
+  if (ucStatuses.includes("nao_emitida")) return "Aguardando conexão";
+  if (ucStatuses.includes("recebido")) return "Pago";
+  return "Sem status";
 }
 
 export function assertMerge(sourceId: string, targetId: string): string | null {
