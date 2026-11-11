@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Filter, GripVertical, LayoutGrid, List, MoreHorizontal, Plus, Settings } from "lucide-react";
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
+import { plantMarkers } from "@/domain/city-centers";
 import { PlantMap } from "@/components/map";
 
 export type DashPlant = {
@@ -13,6 +14,7 @@ export type DashPlant = {
   state: string;
   lat: number | null;
   lng: number | null;
+  approximateStored?: boolean;
   plan: string;
   powerKwp: number;
   production1d: number;
@@ -79,7 +81,15 @@ export function DashboardHome({
   const slice = filtered.slice(safePage * pageSize, safePage * pageSize + pageSize);
   const counts = STATUS.map((item) => ({ ...item, value: plants.filter((plant) => bucket(plant.status) === item.key).length }));
   const total = plants.length || 1;
-  const points = plants.filter((plant) => plant.lat != null && plant.lng != null).map((plant) => ({ name: plant.name, lat: plant.lat as number, lng: plant.lng as number, href: `/usinas/${plant.id}` }));
+  const points = plantMarkers(plants.map((plant) => ({
+    id: plant.id,
+    name: plant.name,
+    city: plant.city,
+    latitude: plant.lat,
+    longitude: plant.lng,
+    href: `/usinas/${plant.id}`,
+    approximateStored: plant.approximateStored,
+  })));
   const num = (value: number, digits = 2) => value.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
   return (

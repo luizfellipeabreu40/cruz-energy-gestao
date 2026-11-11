@@ -4,7 +4,7 @@ import "leaflet/dist/leaflet.css";
 import { Maximize2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 
-export function PlantMap({ points, className = "h-[520px]" }: { points: { name: string; lat: number; lng: number; href: string }[]; className?: string }) {
+export function PlantMap({ points, className = "h-[520px]" }: { points: { name: string; lat: number; lng: number; href: string; approximate?: boolean }[]; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -34,7 +34,14 @@ export function PlantMap({ points, className = "h-[520px]" }: { points: { name: 
         iconAnchor: [8, 8],
       });
       for (const point of points) {
-        leaflet.marker([point.lat, point.lng], { icon }).addTo(next).bindPopup(`<a href="${point.href}">${point.name}</a>`);
+        const safeName = point.name.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[char] || char));
+        const note = point.approximate ? "<br>local aproximado (centro da cidade)" : "";
+        const marker = leaflet.marker([point.lat, point.lng], { icon }).addTo(next);
+        marker.bindPopup(`<a href="${point.href}">${safeName}</a>${note}`);
+        if (point.approximate) marker.bindTooltip("local aproximado (centro da cidade)", { direction: "top", offset: [0, -8] });
+        marker.on("click", () => {
+          window.location.href = point.href;
+        });
       }
       if (points.length > 1) next.fitBounds(points.map((point) => [point.lat, point.lng] as [number, number]), { padding: [24, 24] });
       else if (points.length === 1) next.setView([points[0].lat, points[0].lng], 11);

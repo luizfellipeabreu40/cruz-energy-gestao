@@ -1,3 +1,4 @@
+import { plantMarkers } from "@/domain/city-centers";
 import { createHash } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
@@ -54,16 +55,31 @@ export function resolveImport(dir: string, organizationId: string) {
     status: text(row, "status") || "ativa",
     accountType: text(row, "accountType"),
   }));
-  const usinas = bundle.usinas.map((row) => ({
-    id: id("usina", text(row, "id"))!,
+  const cityPlaced = new Map(plantMarkers(bundle.usinas.map((row) => ({
+    id: text(row, "id") || "",
+    name: text(row, "name") || "Usina",
+    city: text(row, "city"),
+    latitude: text(row, "latitude") == null ? null : Number(text(row, "latitude")),
+    longitude: text(row, "longitude") == null ? null : Number(text(row, "longitude")),
+    href: "",
+  }))).map((marker) => [marker.id, marker]));
+  const usinas = bundle.usinas.map((row) => {
+    const externalId = text(row, "id") || "";
+    const givenLat = text(row, "latitude");
+    const givenLng = text(row, "longitude");
+    const placed = !givenLat || !givenLng ? cityPlaced.get(externalId) : undefined;
+    const customFields: Record<string, string> = placed?.approximate ? { localAproximado: "centro da cidade" } : {};
+    return {
+    id: id("usina", externalId)!,
     organizationId,
     name: text(row, "name") || "Usina",
     city: text(row, "city"),
     state: text(row, "state"),
     street: text(row, "street"),
     zip: text(row, "zip"),
-    latitude: text(row, "latitude"),
-    longitude: text(row, "longitude"),
+    latitude: placed ? String(placed.lat) : givenLat,
+    longitude: placed ? String(placed.lng) : givenLng,
+    customFields,
     powerKwp: num(row, "powerKwp"),
     plan: text(row, "plan") || "spe",
     status: text(row, "status") || "aguardando_integracao",
@@ -72,7 +88,8 @@ export function resolveImport(dir: string, organizationId: string) {
     production1d: text(row, "production1d"),
     production30d: text(row, "production30d"),
     production12m: text(row, "production12m"),
-  }));
+  };
+  });
   const clientes = bundle.clientes.map((row) => ({
     id: id("cliente", text(row, "id"))!,
     organizationId,

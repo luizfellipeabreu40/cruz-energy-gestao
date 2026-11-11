@@ -56,7 +56,7 @@ Cada arquivo é um array. O `id` é obrigatório e é o id externo. Relações u
 |---|---|---|
 | `id` | sim | id externo |
 | `name` | não | nome |
-| `latitude`, `longitude` | não | posição no mapa |
+| `latitude`, `longitude` | não | posição no mapa. Sem as duas, a importação grava o centro da sede municipal em Goiás (Inhumas, Pirenópolis, Interlândia, Anápolis e as demais da tabela) e afasta usinas da mesma cidade |
 | `city`, `state`, `street`, `zip` | não | endereço |
 | `powerKwp` | não | potência |
 | `plan` | não | `spe`, `pro` ou `free` |
